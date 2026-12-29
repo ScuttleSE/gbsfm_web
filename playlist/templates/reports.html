@@ -15,22 +15,22 @@
   <a href="{% url 'user' report.reporter.id %}">{{report.reporter.username}}</a> reported:
 
   <p>
-  {% if report.duplicate %}
     Dong: <a href="{% url 'artist' report.song.artist.id %}">{{report.song.artist.name}}</a> - <a href="{% url 'song' report.song.id %}">{{report.song.title}}</a><br />
+  {% if report.duplicate %}
     Duplicate of <a href="{% url 'artist' report.duplicate.artist.id %}">{{report.duplicate.artist.name}}</a> - <a href="{% url 'song' report.duplicate.id %}">{{report.duplicate.title}}</a><br />
-    (It will merge into this &#94;)
+    (It will merge into this &#94;)<br />
   {% endif %}
   {% if report.corrupt %}
-    Dong: <a href="{% url 'artist' report.song.artist.id %}">{{report.song.artist.name}}</a> - <a href="{% url 'song' report.song.id %}">{{report.song.title}}</a><br />
-    Marked corrupt
+    Marked corrupt<br />
   {% endif %}
   {% if report.not_music %}
-    Dong: <a href="{% url 'artist' report.song.artist.id %}">{{report.song.artist.name}}</a> - <a href="{% url 'song' report.song.id %}">{{report.song.title}}</a><br />
-    Marked "not music"
+    Marked "not music"<br />
   {% endif %}
   {% if report.other %}
-    Dong: <a href="{% url 'artist' report.song.artist.id %}">{{report.song.artist.name}}</a> - <a href="{% url 'song' report.song.id %}">{{report.song.title}}</a><br />
-    Marked "other"
+    Marked "other"<br />
+  {% endif %}
+  {% if not report.duplicate and not report.corrupt and not report.not_music and not report.other %}
+    <strong>No reason selected</strong><br />
   {% endif %}
   {% if report.user_note %}
     User note: {{report.user_note}}
