@@ -140,7 +140,9 @@
   {% if perms.playlist.merge_song %}
   <tr>
     <td>Merge:</td>
-    <td>Nice way not done yet, use song/1/merge/2, which will merge song 2 into song 1, deleting song 2
+    <td><form method="post" action="{% url 'merge_into' song.id %}">{% csrf_token %}
+      Merge song ID <input type="text" name="mergerid" size="8" /> into this one (the other song is deleted)
+      <input type="submit" value="Merge" /></form></td>
   </tr>
   {% endif %}
   {% if path %}<tr>
@@ -159,11 +161,11 @@
   <tr>
     <td>Vote:</td>
     <td class="details">
-      <a {% if vote == 1 %} class="voted"{% endif %} href="{% url 'rate' song.id "1" %}">1</a>
-      <a {% if vote == 2 %} class="voted"{% endif %} href="{% url 'rate' song.id "2" %}">2</a>
-      <a {% if vote == 3 %} class="voted"{% endif %} href="{% url 'rate' song.id "3" %}">3</a>
-      <a {% if vote == 4 %} class="voted"{% endif %} href="{% url 'rate' song.id "4" %}">4</a>
-      <a {% if vote == 5 %} class="voted"{% endif %} href="{% url 'rate' song.id "5" %}">5</a>
+      <form class="postlink" method="post" action="{% url 'rate' song.id "1" %}">{% csrf_token %}<button type="submit"{% if vote == 1 %} class="voted"{% endif %}>1</button></form>
+      <form class="postlink" method="post" action="{% url 'rate' song.id "2" %}">{% csrf_token %}<button type="submit"{% if vote == 2 %} class="voted"{% endif %}>2</button></form>
+      <form class="postlink" method="post" action="{% url 'rate' song.id "3" %}">{% csrf_token %}<button type="submit"{% if vote == 3 %} class="voted"{% endif %}>3</button></form>
+      <form class="postlink" method="post" action="{% url 'rate' song.id "4" %}">{% csrf_token %}<button type="submit"{% if vote == 4 %} class="voted"{% endif %}>4</button></form>
+      <form class="postlink" method="post" action="{% url 'rate' song.id "5" %}">{% csrf_token %}<button type="submit"{% if vote == 5 %} class="voted"{% endif %}>5</button></form>
     </td>
   </tr>
   <tr>
@@ -186,8 +188,8 @@
 <tr>
   <th class="song" colspan="4">
     Banned {% if can_ban %}
-      <a href="{% url 'unbansong' song.id 0 %}">(unban)</a>
-      <a href="{% url 'unbansong' song.id 1 %}">(one play)</a>
+      <form class="postlink" method="post" action="{% url 'unbansong' song.id 0 %}">{% csrf_token %}<button type="submit">(unban)</button></form>
+      <form class="postlink" method="post" action="{% url 'unbansong' song.id 1 %}">{% csrf_token %}<button type="submit">(one play)</button></form>
       {% endif %}
   </th>
 </tr>
@@ -239,9 +241,7 @@
   <td>{{ comment.datetime|date:"D jS M Y \a\t g:i:s A" }}</td>
   <td>
     {% if perms.playlist.delete_comment or comment.user == request.user %}
-      <a href="{% url 'delete_comment' commentid=comment.id %}">
-        <img src="images/cross.png" title="Delete this comment" alt="delete" />
-      </a>
+      <form class="postlink" method="post" action="{% url 'delete_comment' commentid=comment.id %}">{% csrf_token %}<button type="submit" class="imgbutton"><img src="images/cross.png" title="Delete this comment" alt="delete" /></button></form>
     {% endif %}
 <tr>
 {% endfor %}

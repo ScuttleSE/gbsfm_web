@@ -38,7 +38,7 @@
   </p>
 
   <p> Approving this will <em>{% if report.duplicate %}merge{% else %}{% if report.corrupt %}delete{% else %}{% if report.not_music %}ban{% else %}do nothing to{% endif %}{% endif %}{% endif %}</em> this dong.</p>
-  <p><a href="{% url 'reportsapprove' approve=report.id %}">(approve)</a> <a href="{% url 'reportsdeny' deny=report.id %}">(deny)</a></p>
+  <div class="postlinks"><form class="postlink" method="post" action="{% url 'reportsapprove' approve=report.id %}">{% csrf_token %}<button type="submit">(approve)</button></form> <form class="postlink" method="post" action="{% url 'reportsdeny' deny=report.id %}">{% csrf_token %}<button type="submit">(deny)</button></form></div>
   
   
   </div>

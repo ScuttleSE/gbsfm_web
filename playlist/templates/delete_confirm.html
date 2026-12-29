@@ -11,7 +11,7 @@
 <p>
   <div style="border-style: dashed; border-width: 1px; padding:5px;">
   <p> Are you sure you want to delete {{song.title}}?</p>
-  <p><a href="{% url 'deletesongconfirm' songid=song.id confirm='yes'%}">Yes</a>  <a href="{% url 'song' song.id%}">No</a></p>
+  <div class="postlinks"><form class="postlink" method="post" action="{% url 'deletesongconfirm' songid=song.id confirm='yes' %}">{% csrf_token %}<button type="submit">Yes</button></form>  <a href="{% url 'song' song.id%}">No</a></div>
   </div>
 </p>
 

@@ -46,6 +46,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import permission_required, login_required
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 
 from playlist.forms import *
@@ -71,100 +72,117 @@ def now():
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def restart_stream(request):
   utils.restart_stream()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_metadataupdater(request):
   utils.start_metadataupdater()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def stop_metadataupdater(request):
   utils.stop_metadataupdater()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_listeners(request):
   utils.start_listeners()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_remaining(request):
   utils.start_remaining()
   return HttpResponseRedirect(reverse('g2admin'))
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_jingleplayer(request):
   utils.start_jingleplayer()
   return HttpResponseRedirect(reverse('g2admin'))
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def stop_stream(request):
   utils.stop_stream()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_stream2(request):
   utils.start_stream2()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def stop_stream2(request):
   utils.stop_stream2()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_stream3(request):
   utils.start_stream3()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def stop_stream3(request):
   utils.stop_stream3()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def start_ftp(request):
   utils.start_ftp()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
+@require_POST
 def restart_ftp(request):
   utils.restart_ftp()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def stop_ftp(request):
   utils.stop_ftp()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def restart_socks(request):
   utils.restart_socks()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def restart_shoes(request):
   utils.restart_shoes()
   return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.stop_stream')
+@require_POST
 def restart_linkbot(request):
   utils.restart_linkbot()
   return HttpResponseRedirect(reverse('g2admin'))
@@ -402,6 +420,8 @@ def api(request, resource=""):
     return HttpResponse("1")
 
   if resource == "restartftp":
+    if not user.has_perm("playlist.start_stream"):
+      return HttpResponseForbidden()
     Popen(["/srv/pydj/doc/killftp.sh"]).wait()
     olddir = os.curdir
     os.chdir('/srv/pydj/')
@@ -735,6 +755,7 @@ def user_settings(request):
 
 
 @login_required()
+@require_POST
 def keygen(request):
   """Generates an API key which can be used instead of a password for API calls but not for important things like deletes. Checks for dupes."""
   while True:
@@ -753,6 +774,7 @@ def keygen(request):
 
 
 @login_required()
+@require_POST
 def removeentry(request, entryid):
   try:
     entry = PlaylistEntry.objects.select_related().get(id=entryid)
@@ -774,6 +796,7 @@ def removeentry(request, entryid):
 
 
 @permission_required('playlist.skip_song')
+@require_POST
 def skip(request):
   logging.info("Mod %s (uid %d) skipped song at %s" % (request.user.username, request.user.id, now()))
   # Popen(["killall", "-SIGUSR1", "ices"])
@@ -782,10 +805,16 @@ def skip(request):
 
 
 @permission_required('playlist.merge_song')
-def merge_song(request, mergeeid, mergerid):
+@require_POST
+def merge_song(request, mergeeid, mergerid=None):
   """
   Merge song merger into mergee, resulting in the destruction of song merger
   """
+  if mergerid is None:  # submitted from the merge form on the song page
+    mergerid = request.POST.get('mergerid', '').strip()
+  if not str(mergerid).isdigit() or int(mergerid) == int(mergeeid):
+    messages.add_message(request, messages.ERROR, "Error: enter the ID of a different song to merge in")
+    return HttpResponseRedirect(reverse('song', args=[mergeeid]))
   try:
     merger = Song.objects.get(id=mergerid)
     mergee = Song.objects.get(id=mergeeid)
@@ -803,6 +832,8 @@ def merge_song(request, mergeeid, mergerid):
 
 @permission_required('playlist.view_edits')
 def edit_queue(request, approve=None, deny=None):
+  if (approve or deny) and request.method != "POST":
+    return HttpResponseNotAllowed(["POST"])
   if approve:
     edit = SongEdit.objects.select_related().get(id=approve)
     edit.apply(request.user)
@@ -832,6 +863,8 @@ def edit_queue(request, approve=None, deny=None):
 
 @permission_required('playlist.approve_reports')
 def reports(request, approve=None, deny=None):
+  if (approve or deny) and request.method != "POST":
+    return HttpResponseNotAllowed(["POST"])
   if approve:
     report = SongReport.objects.select_related().get(id=approve)
     report.approve(request.user)
@@ -1044,6 +1077,7 @@ def bansong(request, songid=0):
 
 
 @permission_required('playlist.ban_song')
+@require_POST
 def unbansong(request, songid=0, plays=0):
   song = Song.objects.get(id=songid)
   song.unban(plays)
@@ -1062,6 +1096,8 @@ def deletesong(request, songid=0, confirm=None):
 
   if confirm != "yes":
     return render(request, "delete_confirm.html", {'song': song})
+  if request.method != "POST":
+    return HttpResponseNotAllowed(["POST"])
 
   if request.user.userprofile.canDelete(song):
     logging.info("User %s (uid %d) deleted song '%s' with hash %s at %s" % (request.user.username, request.user.id,
@@ -1119,6 +1155,7 @@ def user(request, userid):
 
 
 @permission_required("playlist.give_token")
+@require_POST
 def give_token(request, userid):
   try:
     profile = User.objects.get(id=userid).userprofile
@@ -1142,6 +1179,7 @@ def comment(request, songid):
 
 
 @login_required()
+@require_POST
 def delete_comment(request, commentid):
   try:
     comment = Comment.objects.get(id=commentid)
@@ -1156,6 +1194,7 @@ def delete_comment(request, commentid):
 
 
 @permission_required('playlist.can_rate')
+@require_POST
 def rate(request, songid, vote):
   song = Song.objects.get(id=songid)
   song.rate(vote, request.user)

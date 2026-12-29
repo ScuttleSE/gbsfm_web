@@ -16,8 +16,9 @@
   <p> 
     Edit to <a href="{% url 'artist' edit.song.artist.id %}">{{edit.song.artist.name}}</a> - <a href="{% url 'song' edit.song.id %}">{{edit.song.title}}</a> by <a href="{% url 'user' edit.user.id %}">{{edit.user.username}}</a>
   </p>
-  <p>
-    <a href="{% url 'edit_queue_approve' approve=edit.id %}">(approve)</a> <a href="{% url 'edit_queue_deny' deny=edit.id %}">(deny)</a> 
+  <div class="postlinks">
+    <form class="postlink" method="post" action="{% url 'edit_queue_approve' approve=edit.id %}">{% csrf_token %}<button type="submit">(approve)</button></form> <form class="postlink" method="post" action="{% url 'edit_queue_deny' deny=edit.id %}">{% csrf_token %}<button type="submit">(deny)</button></form>
+  </div>
     
     {% for field in edit.fields %}
       <p>{{field.name}}: {{field.old_value}} -> {{field.new_value}}</p>
