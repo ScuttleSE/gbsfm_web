@@ -35,11 +35,9 @@
   </p>
   {% endif %}
   {% if token_button %}
-  <p>
-    <a id="menuitem" href="{% url 'give_token' userid=owner.id %}">
-      Give token
-    </a>
-  </p>
+  <div class="postlinks">
+    <form class="postlink" id="menuitem" method="post" action="{% url 'give_token' userid=owner.id %}">{% csrf_token %}<button type="submit">Give token</button></form>
+  </div>
   {% endif %}
 
   {% if recentadds %}

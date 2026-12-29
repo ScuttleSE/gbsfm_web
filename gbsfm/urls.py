@@ -67,6 +67,7 @@ re_path(r'^song/(?P<songid>\d+)/delete/(?P<confirm>.+)$', playlist.views.deletes
 re_path(r'^song/(?P<songid>\d+)/report$', playlist.views.song_report, name='song_report'),
 re_path(r'^song/(\d+)/unban/?(\d+)$', playlist.views.unbansong, name='unbansong'),
 re_path(r'^song/(\d+)/merge/(\d+)$', playlist.views.merge_song, name="marge"),
+re_path(r'^song/(\d+)/merge$', playlist.views.merge_song, name="merge_into"),
 re_path(r'^playlist/remove/(\d+)$', playlist.views.removeentry, name='removeentry'),
 re_path(r'^reports$', playlist.views.reports, {}, name="reports"),
 re_path(r'^reports/approve/(?P<approve>\d+)', playlist.views.reports, name="reportsapprove"),

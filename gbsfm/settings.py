@@ -9,7 +9,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(os.path.join(BASE_DIR, 'apps')) #to make forum work
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Off unless other_settings.py sets DEBUG = True (only do that on a development machine).
+DEBUG = getattr(other_settings, 'DEBUG', False)
 
 ADMINS = [] #not used?
 

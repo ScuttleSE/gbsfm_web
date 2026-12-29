@@ -25,16 +25,12 @@
         <td><a href='{% url 'user' entry.object.song.artist.id %}'>{{ entry.object.adder.username }}</a></td>
         {% if entry.can_remove %}
         <td>
-          <a href='{% url 'removeentry' entry.object.id %}'>
-          <img src = "images/cross.png" title="Remove song from playlist" alt="cross" >
-          </a>
+          <form class="postlink" method="post" action="{% url 'removeentry' entry.object.id %}">{% csrf_token %}<button type="submit" class="imgbutton"><img src="images/cross.png" title="Remove song from playlist" alt="cross" /></button></form>
         </td>
         {% endif %}
         {% if can_skip and entry.object.playing %}
         <td>
-          <a href='{% url 'skip' %}'>
-          <img src = "images/skip.png" title="Skip currently playing song" alt="skip" >
-          </a>
+          <form class="postlink" method="post" action="{% url 'skip' %}">{% csrf_token %}<button type="submit" class="imgbutton"><img src="images/skip.png" title="Skip currently playing song" alt="skip" /></button></form>
         </td>
         {% endif %}
         </tr>
