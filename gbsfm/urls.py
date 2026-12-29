@@ -20,6 +20,14 @@ from django.contrib.auth import views as auth_views
 from django.views.static import serve
 import playlist.views
 import os
+from django.contrib.auth import logout
+from django.shortcuts import redirect
+
+
+def logout_then_login(request):
+    # Django 5 removed GET support from LogoutView; keep the existing GET logout links working.
+    logout(request)
+    return redirect('login')
 
 
 defaultdict = { 'groupName': 'example' }
@@ -46,7 +54,7 @@ re_path(r'^.*/images/(?P<path>.*)$', serve, {'document_root': settings.IMAGES_DI
 re_path(r'^.*/emoticons/(?P<path>.*)$', serve, {'document_root': os.path.join(settings.IMAGES_DIR, "emoticons")}, name="emoticons"),
 re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.STATIC_ROOT}),
 re_path(r'^.*login/?$', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-re_path(r'^logout/?$', auth_views.logout_then_login, name='logout'),
+re_path(r'^logout/?$', logout_then_login, name='logout'),
 re_path(r'^add/(?P<songid>\d+)$', playlist.views.add, name='add'),
 re_path(r'^next/(?P<authid>.+)$', playlist.views.next, name='next'),
 re_path(r'^register/?$', playlist.views.newregister, name='register'),
