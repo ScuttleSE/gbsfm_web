@@ -41,7 +41,7 @@ class SongIDField(forms.CharField):
     return song
 
   def clean(self, value):
-    if value == 0 or value == "":
+    if value is None or value == 0 or value == "":
       return None
     if isinstance(value, Song):
       return value
