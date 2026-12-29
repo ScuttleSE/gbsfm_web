@@ -127,6 +127,33 @@ def start_remaining():
   # stdin=None, stdout=None, stderr=None, close_fds=True)
   os.spawnlp(os.P_NOWAIT, f"{GBSFM_DIR}/remaining.py", f"{GBSFM_DIR}/remaining.py")
 
+def find_process_pids(script_name):
+  """Return PIDs of running processes that have script_name as one of their arguments."""
+  pids = []
+  for entry in os.listdir('/proc'):
+    if not entry.isdigit():
+      continue
+    try:
+      with open(f'/proc/{entry}/cmdline', 'rb') as f:
+        args = f.read().split(b'\0')
+    except OSError:
+      continue  # process exited while we were looking
+    if any(os.path.basename(arg.decode(errors='replace')) == script_name for arg in args if arg):
+      pids.append(int(entry))
+  return pids
+
+def helper_process_status():
+  """Running state of the helper processes started from /g2admin."""
+  return {
+    key: find_process_pids(script)
+    for key, script in [
+      ('metadataupdater', 'metadataupdater.sh'),
+      ('listeners', 'listeners.sh'),
+      ('remaining', 'remaining.py'),
+      ('jingleplayer', 'playjingle.py'),
+    ]
+  }
+
 def start_stream3():
   Popen(["killall", "-KILL", "ices"]).wait()
   Popen(["killall", "-KILL", "sc_trans"]).wait()

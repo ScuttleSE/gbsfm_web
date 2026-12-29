@@ -180,7 +180,7 @@ def g2admin(request):
       msg.save()
   else:
     msgform = WelcomeMsgForm(initial={'message': Settings.objects.get(key="welcome_message").value})
-  return render(request, 'admin.html', {"msgform": msgform})
+  return render(request, 'admin.html', {"msgform": msgform, "status": utils.helper_process_status()})
 
 
 # Livestream PW
