@@ -882,7 +882,7 @@ def song_report(request, songid):
   """View for song report page, handling displaying report form and saving report form data."""
   try:
     song = Song.objects.select_related().get(id=songid)
-  except Song.DoesNotExit:
+  except Song.DoesNotExist:
     raise Http404
 
   if request.method == "POST":
