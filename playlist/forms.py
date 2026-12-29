@@ -132,6 +132,14 @@ class ReportForm(forms.ModelForm):
     model = SongReport
     fields = ['corrupt', 'duplicate', 'not_music', 'other', 'user_note']
 
+  def clean(self):
+    cleaned_data = super().clean()
+    reasons = ('corrupt', 'duplicate', 'not_music', 'other')
+    if not any(cleaned_data.get(r) for r in reasons):
+      raise forms.ValidationError(
+        "Please pick a reason for the report: corrupt, duplicate (with a dong id), not music, or other.")
+    return cleaned_data
+
 
 class NewRegisterForm(forms.Form):
   saname = forms.CharField(max_length=30, label="Something Awful Username:")

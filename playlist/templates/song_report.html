@@ -10,10 +10,8 @@
 
 {% block main %}
 <div class="playlist">
-{% for field in form %}
-  {{field.errors}}
-{% endfor %}
 <h1>Reporting {{song.artist.name}} - {{song.title}}</h1>
+{{form.non_field_errors}}
 <form action="{% url 'song_report' songid=song.id %}" method="post">
 {% csrf_token %}
     <p>{{form.corrupt}}  <span style="font-weight: bold;">Corrupt:</span> use if this dong cuts off or has other major problems. If you can, please upload or find a better version and report this as a duplicate instead so we don't lose any juicy statistics.</p>
