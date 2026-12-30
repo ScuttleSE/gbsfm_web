@@ -103,6 +103,16 @@ def start_jingleplayer(request):
   utils.start_jingleplayer()
   return HttpResponseRedirect(reverse('g2admin'))
 
+@permission_required('playlist.stop_stream')
+@require_POST
+def restart_container(request, name):
+  if utils.restart_container(name):
+    messages.add_message(request, messages.SUCCESS, f"Restarted {name}. Give it a minute before trying again.")
+  else:
+    messages.add_message(request, messages.ERROR, f"Could not restart {name}.")
+  return HttpResponseRedirect(reverse('g2admin'))
+
+
 @permission_required('playlist.view_g2admin')
 def g2admin(request):
   if request.method == "POST":
@@ -113,7 +123,19 @@ def g2admin(request):
       msg.save()
   else:
     msgform = WelcomeMsgForm(initial={'message': Settings.objects.get(key="welcome_message").value})
-  return render(request, 'admin.html', {"msgform": msgform, "status": utils.helper_process_status()})
+  helper_status = utils.helper_status()
+  return render(request, 'admin.html', {
+    "msgform": msgform,
+    "helpers": [{
+      "name": name,
+      "description": description,
+      "start_url": reverse(start) if start else None,
+      "stop_url": reverse(stop) if stop else None,
+      **helper_status[name],
+    } for name, description, start, stop in utils.HELPERS],
+    "containers": utils.container_status(),
+    "restarter_configured": bool(settings.RESTARTER_TOKEN),
+  })
 
 
 # Livestream PW

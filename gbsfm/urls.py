@@ -90,6 +90,7 @@ re_path(r'^start_metadataupdater$', playlist.views.start_metadataupdater, {}, na
 re_path(r'^stop_metadataupdater$', playlist.views.stop_metadataupdater, {}, name="stop_metadataupdater"),
 re_path(r'^start_listeners$', playlist.views.start_listeners, {}, name="start_listeners"),
 re_path(r'^start_remaining$', playlist.views.start_remaining, {}, name="start_remaining"),
+re_path(r'^restart_container/(?P<name>[\w.-]+)$', playlist.views.restart_container, {}, name="restart_container"),
 re_path(r'^start_jingleplayer$', playlist.views.start_jingleplayer, {}, name="start_jingleplayer"),
 re_path(r'^carplay$', playlist.views.carplay, {}, name="carplay"),
 #javascript stuff
