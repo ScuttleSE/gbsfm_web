@@ -1,6 +1,39 @@
 import sys, os
-import gbsfm.other_settings as other_settings
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+# Secrets and per-install values come from environment variables. For local
+# development they can instead be put in gbsfm/other_settings.py (see
+# other_settings.py.example); an environment variable wins over that file.
+try:
+  import gbsfm.other_settings as other_settings
+except ImportError:
+  other_settings = None
+
+_REQUIRED = object()
+
+def env(name, default=_REQUIRED):
+  value = os.environ.get(name)
+  if value is None and other_settings is not None:
+    value = getattr(other_settings, name, None)
+  if value is None:
+    if default is _REQUIRED:
+      raise ImproperlyConfigured(f'Set the {name} environment variable (or put it in gbsfm/other_settings.py).')
+    return default
+  return value
+
+def env_bool(name, default=False):
+  value = env(name, default)
+  if isinstance(value, str):
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+  return bool(value)
+
+def env_list(name, default):
+  value = env(name, default)
+  if isinstance(value, str):
+    return [item.strip() for item in value.split(',') if item.strip()]
+  return list(value)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -9,8 +42,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(os.path.join(BASE_DIR, 'apps')) #to make forum work
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# Off unless other_settings.py sets DEBUG = True (only do that on a development machine).
-DEBUG = getattr(other_settings, 'DEBUG', False)
+# Off unless DEBUG is set to true (only do that on a development machine).
+DEBUG = env_bool('DEBUG', False)
 
 ADMINS = [] #not used?
 
@@ -20,15 +53,17 @@ ADMINS = [] #not used?
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'gbsfm',
-        'USER': other_settings.DATABASE_USERNAME,
-        'PASSWORD': other_settings.DATABASE_PASSWORD,
-        'HOST': other_settings.DATABASE_HOST,
+        'NAME': env('DATABASE_NAME', 'gbsfm'),
+        'USER': env('DATABASE_USERNAME'),
+        'PASSWORD': env('DATABASE_PASSWORD'),
+        'HOST': env('DATABASE_HOST'),
         'ATOMIC_REQUESTS': True
     }
 }
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', '192.168.0.171', 'gbsfm', 'updated.gbs.fm', 'www.gbs.fm', 'gbs.fm', '192.168.0.134', 'gbsfm.hemma.lokal', 'docker4', 'beta.gbs.fm']
+# Comma-separated in the environment. Keep localhost/127.0.0.1: the metadata
+# updater in the container talks to uWSGI on 127.0.0.1:9000.
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1', '0.0.0.0', '192.168.0.171', 'gbsfm', 'updated.gbs.fm', 'www.gbs.fm', 'gbs.fm', '192.168.0.134', 'gbsfm.hemma.lokal', 'docker4', 'beta.gbs.fm'])
 
 TIME_ZONE = 'Europe/London'
 
@@ -49,8 +84,8 @@ ADMIN_MEDIA_PREFIX = '/media/'
 
 USE_TZ = True
 
-# Make this unique, and don't share it with anybody. Must be in other_settings.py
-SECRET_KEY = other_settings.SECRET_KEY
+# Make this unique, and don't share it with anybody.
+SECRET_KEY = env('SECRET_KEY')
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
@@ -159,7 +194,7 @@ SCSERV_DIR = os.path.join(BASE_DIR, 'sc_serv')
 SCSERV_CONF = os.path.join(SCSERV_DIR, 'sc_serv.conf')
 
 # The password for the /next endpoint
-NEXT_PASSWORD = other_settings.NEXT_PASSWORD
+NEXT_PASSWORD = env('NEXT_PASSWORD')
 
 #FTP_BASE_DIR = os.path.join(BASE_DIR, 'ftpdir')
 FTP_BASE_DIR = '/srv/ftpdir'
@@ -168,9 +203,9 @@ MAX_UPLOAD_SIZE = 536870912
 DATA_UPLOAD_MAX_MEMORY_SIZE = 714038313 # 133 % of MAX_UPLOAD_SIZE (base64)
 MAX_SONG_LENGTH = 660
 
-# Add SA account details to other_settings.py before going live
-SA_USERNAME = other_settings.SA_USERNAME
-SA_PASSWORD = other_settings.SA_PASSWORD
+# SA account used to verify new users' forum accounts
+SA_USERNAME = env('SA_USERNAME', '')
+SA_PASSWORD = env('SA_PASSWORD', '')
 
 # Max number of songs allowed to be queued by a user without tokens
 PLAYLIST_MAX = 1
@@ -195,4 +230,4 @@ COMMENTS_ALLOW_PROFANITIES = True
 
 CACHE_BACKEND = os.path.join(BASE_DIR, 'cache')
 CACHE_MIDDLEWARE_SECONDS = 1
-DRONE_CI = other_settings.DRONE_CI
+DRONE_CI = env('DRONE_CI', '')

@@ -1,11 +1,14 @@
-# DO NOT CHECK THIS FILE INTO SOURCE CONTROL
-SA_USERNAME = 'username'
-SA_PASSWORD = 'password'
-SECRET_KEY = 'somerandomphrasethatissecret'
-NEXT_PASSWORD = 'password'
+# Local development only: copy to gbsfm/other_settings.py.
+# DO NOT CHECK THIS FILE INTO SOURCE CONTROL.
+# In Docker, set these as environment variables instead (see .env.example).
+# An environment variable overrides the value here.
+DATABASE_HOST = 'localhost'
 DATABASE_USERNAME = 'username'
 DATABASE_PASSWORD = 'password'
-DATABASE_HOST = 'localhost'
-DRONE_CI = 'xxx'
+SECRET_KEY = 'somerandomphrasethatissecret'
+NEXT_PASSWORD = 'password'
+SA_USERNAME = 'username'
+SA_PASSWORD = 'password'
+DRONE_CI = ''
 # Leave False in production. Set True only on a development machine.
 DEBUG = False
