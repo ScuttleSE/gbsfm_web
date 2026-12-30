@@ -183,14 +183,14 @@ def getObj(table, name, oldid=None):
 #  except (IndexError, AttributeError):
 #    return "?"
 
-def listenerCount(url):
+def listenerCount():
   with open(GBSFM_DIR + '/listeners.txt', 'r') as listenerfile:
     listeners = listenerfile.read()
   listenerfile.close()
   return listeners
 
 def gbsfmListenerCount():
-  return listenerCount(settings.STREAMINFO_URL)
+  return listenerCount()
 
 def ffprobe_tags_from_file(file):
   tags = {}
@@ -198,8 +198,8 @@ def ffprobe_tags_from_file(file):
     p = Popen(["ffprobe", file], stdout=PIPE, stderr=PIPE)
     (ffOutput, ffErr) = p.communicate()
     # the output is in ffErr, weird
-    durationpattern = re.compile("(?<=Duration\:\ )(.*?)(?=\,)")
-    bitratepattern = re.compile("(?<=bitrate:\ )(.*?)(?=\ [a-zA-Z])")
+    durationpattern = re.compile(r"(?<=Duration\:\ )(.*?)(?=\,)")
+    bitratepattern = re.compile(r"(?<=bitrate:\ )(.*?)(?=\ [a-zA-Z])")
     hours, minutes, seconds = durationpattern.search(str(ffErr))[0].split(':')
     length = round(float(hours)*60*60 + float(minutes)*60 + float(seconds))
     bitrate = round(float(bitratepattern.search(str(ffErr))[0]))

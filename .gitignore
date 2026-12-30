@@ -27,3 +27,6 @@ sc_serv/sc_serv_8000.pid
 .env
 .env.*
 !.env.example
+
+# Leftover Subversion metadata
+.svn/

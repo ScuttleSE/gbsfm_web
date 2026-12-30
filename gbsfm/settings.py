@@ -45,8 +45,6 @@ sys.path.append(os.path.join(BASE_DIR, 'apps')) #to make forum work
 # Off unless DEBUG is set to true (only do that on a development machine).
 DEBUG = env_bool('DEBUG', False)
 
-ADMINS = [] #not used?
-
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
 
@@ -62,8 +60,20 @@ DATABASES = {
 }
 
 # Comma-separated in the environment. Keep localhost/127.0.0.1: the metadata
-# updater in the container talks to uWSGI on 127.0.0.1:9000.
-ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1', '0.0.0.0', '192.168.0.171', 'gbsfm', 'updated.gbs.fm', 'www.gbs.fm', 'gbs.fm', '192.168.0.134', 'gbsfm.hemma.lokal', 'docker4', 'beta.gbs.fm'])
+# updater in the container talks to uWSGI on 127.0.0.1:9000. gbsfm-web is the
+# container's name on the Docker network.
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', ['gbs.fm', 'www.gbs.fm', 'localhost', '127.0.0.1', 'gbsfm-web'])
+
+# HTTPS. Caddy terminates TLS and sets X-Forwarded-Proto; uWSGI's port is only
+# reachable on the Docker network, through Caddy, so the header can be trusted.
+# Requests from inside the container (helpers, healthcheck) arrive without it
+# and count as plain HTTP.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Off with DEBUG, so a development server on plain http:// still works.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+# One day for now; raise it once the site has run with HSTS for a while.
+SECURE_HSTS_SECONDS = 0 if DEBUG else 86400
 
 TIME_ZONE = 'Europe/London'
 
@@ -76,11 +86,6 @@ SITE_ID = 1
 # If you set this to False, Django will make some optimizations so as not
 # to load the internationalization machinery.
 USE_I18N = False
-
-# URL prefix for admin media -- CSS, JavaScript and images. Make sure to use a
-# trailing slash.
-# Examples: "http://foo.com/media/", "/media/".
-ADMIN_MEDIA_PREFIX = '/media/'
 
 USE_TZ = True
 
@@ -149,8 +154,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-AUTH_PROFILE_MODULE = 'playlist.userprofile'
-
 ROOT_URLCONF = 'gbsfm.urls'
 
 INSTALLED_APPS = [
@@ -213,21 +216,9 @@ PLAYLIST_MAX = 1
 # How long before a song can be played again, in hours
 REPLAY_INTERVAL = 24 * 8
 
-#STREAMINFO_URL = "http://gbsfm:8000/statistics"
-STREAMINFO_URL = "http://admin:adminpassword@192.168.0.154:8888/admin/stats"
-LOG_LEVEL = "DEBUG"
-LOG_FILE = os.path.join(BASE_DIR, 'pydj.log')
 SHOW_QUERIES = False
 LOG_DIR = '/srv/logs'
 #LOG_DIR = 'ftplog'
 EMOTICONS_URL = "http://forums.somethingawful.com/misc.php?action=showsmilies"
 
-#forums settings
-
-COMMENTS_ALLOW_PROFANITIES = True
-
-# cache setting
-
-CACHE_BACKEND = os.path.join(BASE_DIR, 'cache')
-CACHE_MIDDLEWARE_SECONDS = 1
 DRONE_CI = env('DRONE_CI', '')
