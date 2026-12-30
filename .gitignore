@@ -22,3 +22,8 @@ sc_serv/nohup.out
 .DS_Store
 sc_serv/sc_serv_8000.pid
 
+
+# Docker runtime configuration (secrets)
+.env
+.env.*
+!.env.example
