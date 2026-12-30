@@ -17,6 +17,9 @@ services:
     container_name: gbsfm-web
     restart: always
     env_file: .env
+    networks:
+      - default
+      - restarter
     volumes:
       # Song library (paths in playlist_songdir start with /srv/music)
       - /srv/dongs:/srv/music
@@ -31,7 +34,41 @@ services:
         max-size: "10m"
         max-file: "5"
 
+  # Restarts the stream (ices) and the chat bots for /g2admin, and reports
+  # container status there. The only container with the Docker socket; it can
+  # only restart the containers in RESTARTER_CONTAINERS, and only gbsfm-web
+  # can reach it.
+  restarter:
+    build: docker/restarter
+    image: gbsfm/restarter:latest
+    container_name: gbsfm-restarter
+    restart: always
+    environment:
+      # Only these two values, not the whole .env.
+      RESTARTER_TOKEN: ${RESTARTER_TOKEN:?set RESTARTER_TOKEN in .env}
+      RESTARTER_CONTAINERS: ${RESTARTER_CONTAINERS:-ices,linkbot,ircbot,shoes-shoes-1}
+      # Shown on /g2admin, but cannot be restarted from there.
+      RESTARTER_STATUS_CONTAINERS: ${RESTARTER_STATUS_CONTAINERS:-gbsfm-web,mariadb,caddy,sftpgo,cron,speedtest,xbackbone}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The group that owns /var/run/docker.sock on the host (getent group docker).
+    group_add:
+      - "${DOCKER_GID:-996}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      - restarter
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+
 networks:
   default:
     name: gbsfm
     external: true
+  # Private network between gbsfm-web and the restarter.
+  restarter:
+    internal: true

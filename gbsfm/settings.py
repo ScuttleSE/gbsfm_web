@@ -207,5 +207,11 @@ PLAYLIST_MAX = 1
 # How long before a song can be played again, in hours
 REPLAY_INTERVAL = 24 * 8
 
+# The restarter container (docker/restarter): restarts the stream and the chat
+# bots and reports container status for /g2admin. With an empty token that
+# part of the page is off.
+RESTARTER_URL = env('RESTARTER_URL', 'http://gbsfm-restarter:8080')
+RESTARTER_TOKEN = env('RESTARTER_TOKEN', '')
+
 SHOW_QUERIES = False
 EMOTICONS_URL = "http://forums.somethingawful.com/misc.php?action=showsmilies"
