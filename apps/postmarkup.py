@@ -34,7 +34,7 @@ def annotate_link(domain):
 _re_url = re.compile(r"((https?):((//)|(\\\\))+[\w\d:#@%/;$()~_?\+-=\\\.&]*)", re.MULTILINE|re.UNICODE)
 
 
-_re_html=re.compile('<.*?>|\&.*?\;', re.UNICODE)
+_re_html=re.compile(r'<.*?>|\&.*?\;', re.UNICODE)
 def textilize(s):
     """Remove markup from html"""
     return _re_html.sub("", s)
@@ -773,8 +773,8 @@ class PostMarkup(object):
 
     TOKEN_TAG, TOKEN_PTAG, TOKEN_TEXT = range(3)
 
-    _re_end_eq = re.compile(u"\]|\=", re.UNICODE)
-    _re_quote_end = re.compile(u'\"|\]', re.UNICODE)
+    _re_end_eq = re.compile(r"\]|\=", re.UNICODE)
+    _re_quote_end = re.compile(r'\"|\]', re.UNICODE)
 
     # I tried to use RE's. Really I did.
     @classmethod
