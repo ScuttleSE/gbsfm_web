@@ -149,7 +149,8 @@ def effects(request):
     if action == 'add_schedule':
       try:
         site_effects.add_schedule(request.POST.get('effect', ''), request.POST.get('start', ''),
-                                  request.POST.get('end', ''), request.POST.get('tz', ''))
+                                  request.POST.get('end', ''), request.POST.get('tz', ''),
+                                  request.POST.getlist('pool'))
         messages.add_message(request, messages.SUCCESS, "Schedule added.")
       except ValueError as e:
         messages.add_message(request, messages.ERROR, f"Schedule not added: {e}")
@@ -169,6 +170,8 @@ def effects(request):
     'live_labels': ', '.join(site_effects.EFFECTS[name] for name in current),
     'preview_parameter': site_effects.PREVIEW_PARAMETER,
     'schedules': site_effects.schedule_rows(),
+    'random_value': site_effects.RANDOM,
+    'random_label': site_effects.RANDOM_LABEL,
   })
 
 
