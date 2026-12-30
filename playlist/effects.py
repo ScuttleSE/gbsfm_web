@@ -37,6 +37,10 @@ EFFECTS = {
   'tilt': 'tilt',
   'melt': 'melting',
   'vhs': 'VHS',
+  'bees': 'bees',
+  'eater': 'letter-eater',
+  'ghosts': 'ghost cursors',
+  'dvd': 'DVD logo',
 }
 
 
