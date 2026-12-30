@@ -1,6 +1,5 @@
 #!/bin/bash
-# Container start: check the configuration, start the helper loops, then run
-# uWSGI.
+# Container start: check the configuration, then hand over to supervisord.
 set -e
 cd /srv/pydj
 
@@ -16,12 +15,5 @@ fi
 
 touch /home/gbsfm/listeners.txt
 
-# Helper loops. /g2admin finds and restarts these by script name.
-nohup /home/gbsfm/listeners.sh >/dev/null 2>&1 &
-nohup /home/gbsfm/metadataupdater.sh >/dev/null 2>&1 &
-nohup /home/gbsfm/remaining.py >/dev/null 2>&1 &
-nohup /home/gbsfm/playjingle.py >/dev/null 2>&1 &
-nohup /home/gbsfm/updatelists.py >/dev/null 2>&1 &
-
-uwsgi --ini server_config/pydj_uwsgi.ini
-exec tail -F /srv/logs/uwsgi.log
+# supervisord runs uWSGI and the helper loops (see docker/supervisord.conf).
+exec supervisord -c /etc/supervisord.conf

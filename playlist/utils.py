@@ -77,55 +77,29 @@ def stop_stream2():
   Popen(["killall", "-KILL", "ices"]).wait()
   Popen(["killall", "-KILL", "sc_trans"]).wait()
 
+def supervisorctl(action, program):
+  """Start, stop or restart a helper loop that supervisord runs in the
+  container (program names are in docker/supervisord.conf)."""
+  try:
+    subprocess.run(["supervisorctl", action, program],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+  except (OSError, subprocess.TimeoutExpired):
+    pass
+
 def start_metadataupdater():
-  Popen(["killall", "-r", "metadataupdater.sh"], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
-  # Popen(["nohup", GBSFM_DIR + "/metadataupdater.sh", ">/dev/null", "2>&1&"], \
-  # stdin=None, stdout=None, stderr=None, close_fds=True)
-  os.spawnlp(os.P_NOWAIT, f"{GBSFM_DIR}/metadataupdater.sh", f"{GBSFM_DIR}/metadataupdater.sh")
+  supervisorctl("restart", "metadataupdater")
 
 def start_jingleplayer():
-  # commandresult = subprocess.run(["killall", "-r", "playjingle.py"], capture_output=True, text=True)
-  # print("stdout:", commandresult.stdout)
-  # print("stderr:", commandresult.stderr)
-  # commandresult = subprocess.run(["nohup", GBSFM_DIR + "/playjingle.py", ">/dev/null", "2>&1&"], capture_output=True, text=True)
-  # print("stdout:", commandresult.stdout)
-  # print("stderr:", commandresult.stderr)
-  Popen(["killall", "-r", "playjingle.py"], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
-  # Popen(["nohup", GBSFM_DIR + "/playjingle.py", ">/dev/null", "2>&1&"], \
-  # stdin=None, stdout=None, stderr=None, close_fds=True)
-  os.spawnlp(os.P_NOWAIT, f"{GBSFM_DIR}/playjingle.py", f"{GBSFM_DIR}/playjingle.py")
+  supervisorctl("restart", "jingleplayer")
 
 def stop_metadataupdater():
-  Popen(["killall", "-r", "metadataupdater.sh"], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
+  supervisorctl("stop", "metadataupdater")
 
 def start_listeners():
-  # commandresult = subprocess.run(["killall", "-r", "listeners.sh"], capture_output=True, text=True)
-  # print("stdout:", commandresult.stdout)
-  # print("stderr:", commandresult.stderr)
-  # commandresult = subprocess.run(["nohup", GBSFM_DIR + "/listeners.sh", ">/dev/null", "2>&1&"], capture_output=True, text=True)
-  # print("stdout:", commandresult.stdout)
-  # print("stderr:", commandresult.stderr)
-  Popen(["killall", "-r", "listeners.sh"], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
-  # Popen(["nohup", GBSFM_DIR + "/listeners.sh", ">/dev/null", "2>&1&"], \
-  # stdin=None, stdout=None, stderr=None, close_fds=True)
-  os.spawnlp(os.P_NOWAIT, f"{GBSFM_DIR}/listeners.sh", f"{GBSFM_DIR}/listeners.sh")
+  supervisorctl("restart", "listeners")
 
 def start_remaining():
-  # commandresult = subprocess.run(["killall", "-r", "remaining.py"], capture_output=True, text=True)
-  # print("stdout:", commandresult.stdout)
-  # print("stderr:", commandresult.stderr)
-  # commandresult = subprocess.run(["nohup", GBSFM_DIR + "/remaining.py", ">/dev/null", "2>&1&"], capture_output=True, text=True)
-  # print("stdout:", commandresult.stdout)
-  # print("stderr:", commandresult.stderr)
-  Popen(["killall", "-r", "remaining.py"], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
-  # Popen(["nohup", GBSFM_DIR + "/remaining.py", ">/dev/null", "2>&1&"], \
-  # stdin=None, stdout=None, stderr=None, close_fds=True)
-  os.spawnlp(os.P_NOWAIT, f"{GBSFM_DIR}/remaining.py", f"{GBSFM_DIR}/remaining.py")
+  supervisorctl("restart", "remaining")
 
 def find_process_pids(script_name):
   """Return PIDs of running processes that have script_name as one of their arguments."""

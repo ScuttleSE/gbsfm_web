@@ -7,5 +7,6 @@ pyftpdlib==1.5.6
 pymysql==1.2.4
 schedule==1.2.2
 sqlparse==0.6.1; python_version >= '3.5'
+supervisor==4.3.0
 uwsgi==2.0.31
 validators==0.35.0
