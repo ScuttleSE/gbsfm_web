@@ -2,9 +2,10 @@
  * a long listening session it is lying on its side. */
 GBSFM.effects.tilt = (function () {
   var DEGREES_PER_MINUTE = 0.5;
-  var started = 0, timer = null, blocks = [];
+  var speed = 1,  // 20 times faster on the /effects preview
+      started = 0, timer = null, blocks = [];
   function turn() {
-    var angle = (Date.now() - started) / 60000 * DEGREES_PER_MINUTE;
+    var angle = (Date.now() - started) / 60000 * DEGREES_PER_MINUTE * speed;
     blocks = GBSFM.pivot.blocks().slice();
     blocks.forEach(function (el) {
       el.style.transition = 'rotate 2s linear';
@@ -14,6 +15,7 @@ GBSFM.effects.tilt = (function () {
   return {
     start: function () {
       GBSFM.pivot.use();
+      speed = GBSFM.preview ? 20 : 1;
       started = Date.now();
       turn();
       timer = window.setInterval(turn, 2000);

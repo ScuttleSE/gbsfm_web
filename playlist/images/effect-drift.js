@@ -5,6 +5,7 @@
 GBSFM.effects.drift = (function () {
   var MIN_SPEED = 2, MAX_SPEED = 6;  // px per minute
   var pieces = new Map(), style = null, timer = null, scanTimer = null;
+  var speed = 1;  // 20 times faster on the /effects preview
 
   // Parts of the page: the largest elements below a quarter of the window.
   function scan(root, found) {
@@ -52,8 +53,8 @@ GBSFM.effects.drift = (function () {
       var bottom = p.fixed ? window.innerHeight : document.documentElement.scrollHeight - window.scrollY;
       if ((r.left + p.vx < 0 && p.vx < 0) || (r.right + p.vx > window.innerWidth && p.vx > 0)) p.vx = -p.vx;
       if ((r.top + p.vy < top && p.vy < 0) || (r.bottom + p.vy > bottom && p.vy > 0)) p.vy = -p.vy;
-      p.x += p.vx;
-      p.y += p.vy;
+      p.x += p.vx * speed;
+      p.y += p.vy * speed;
       el.style.translate = p.x.toFixed(1) + 'px ' + p.y.toFixed(1) + 'px';
     });
   }
@@ -77,6 +78,7 @@ GBSFM.effects.drift = (function () {
     start: function () {
       style = GBSFM.addStyle('[data-gbsfm-drift]{transition:translate 1s linear}' +
                              '[data-gbsfm-drift][data-gbsfm-home]{transition:translate .6s ease-out}');
+      speed = GBSFM.preview ? 20 : 1;
       rescan();
       timer = window.setInterval(move, 1000);
       scanTimer = window.setInterval(rescan, 30000);

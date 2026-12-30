@@ -7,7 +7,8 @@
  *   data-schedule scheduled ones: [["fireworks", startMs, endMs], ...]
  *   data-now      the server's clock (ms), so a wrong visitor clock is no problem
  *   data-labels   {"snow": "snow", ...} for the sidebar link
- *   data-preview  set on the preview on /effects: run regardless of choices
+ *   data-preview  set on the preview on /effects: run regardless of choices,
+ *                 and slow effects (tilt, drift, ...) go faster (GBSFM.preview)
  * The page checks the schedule every 20 seconds, so a page left open starts
  * and stops scheduled effects by itself.
  *
@@ -402,6 +403,7 @@ GBSFM.followPointer = function (move) {
   var schedule = JSON.parse(data('schedule', '[]'));  // [[name, startMs, endMs], ...]
   var labels = JSON.parse(data('labels', '{}'));
   var preview = !!data('preview', '');
+  GBSFM.preview = preview;
   // Use the server's clock, not the visitor's: offset between the two.
   var clockOffset = Number(data('now', Date.now())) - Date.now();
   var CHECK_EVERY = 20000;  // ms; how quickly a schedule starts or ends on an open page
