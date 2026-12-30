@@ -187,20 +187,11 @@ SERIALIZATION_MODULES = { 'json': 'wadofstuff.django.serializers.json' }
 # IMPORTANT - SA validation will not happen if this is set to False
 IS_LIVE = True
 
-LOGIC_DIR = os.path.join(BASE_DIR, 'playlist', 'logic')
-ICES_CONF = os.path.join(LOGIC_DIR, 'ices.conf')
 IMAGES_DIR = os.path.join(BASE_DIR, 'playlist', 'images')
-
-SCTRANS_DIR = '/srv/sc_trans'
-SCTRANS_CONF = os.path.join(SCTRANS_DIR, 'sc_trans.conf')
-SCSERV_DIR = os.path.join(BASE_DIR, 'sc_serv')
-SCSERV_CONF = os.path.join(SCSERV_DIR, 'sc_serv.conf')
 
 # The password for the /next endpoint
 NEXT_PASSWORD = env('NEXT_PASSWORD')
 
-#FTP_BASE_DIR = os.path.join(BASE_DIR, 'ftpdir')
-FTP_BASE_DIR = '/srv/ftpdir'
 #MAX_UPLOAD_SIZE = 115000000
 MAX_UPLOAD_SIZE = 536870912
 DATA_UPLOAD_MAX_MEMORY_SIZE = 714038313 # 133 % of MAX_UPLOAD_SIZE (base64)
@@ -216,9 +207,11 @@ PLAYLIST_MAX = 1
 # How long before a song can be played again, in hours
 REPLAY_INTERVAL = 24 * 8
 
-SHOW_QUERIES = False
-LOG_DIR = '/srv/logs'
-#LOG_DIR = 'ftplog'
-EMOTICONS_URL = "http://forums.somethingawful.com/misc.php?action=showsmilies"
+# The restarter container (docker/restarter): restarts the stream and the chat
+# bots and reports container status for /g2admin. With an empty token that
+# part of the page is off.
+RESTARTER_URL = env('RESTARTER_URL', 'http://gbsfm-restarter:8080')
+RESTARTER_TOKEN = env('RESTARTER_TOKEN', '')
 
-DRONE_CI = env('DRONE_CI', '')
+SHOW_QUERIES = False
+EMOTICONS_URL = "http://forums.somethingawful.com/misc.php?action=showsmilies"

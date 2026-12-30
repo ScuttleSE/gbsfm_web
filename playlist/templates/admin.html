@@ -5,22 +5,46 @@
 {% block main %}
   <div class="playlist">
     <p>Status is checked when the page loads. Reload to refresh it.</p>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'start_metadataupdater' %}">{% csrf_token %}<button type="submit" class="button">Start metadata updater</button></form> {% if status.metadataupdater %}<span style="color:#2a2;font-weight:bold">&#9679; Running (PID {{ status.metadataupdater|join:", " }})</span>{% else %}<span style="color:#c22;font-weight:bold">&#9679; Not running</span>{% endif %}</div> This is the process that makes sure that the metadata in the stream matches the metadata in the database
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'stop_metadataupdater' %}">{% csrf_token %}<button type="submit" class="button">Stop metadata updater</button></form></div> If someone is livestreaming, use this.
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'start_listeners' %}">{% csrf_token %}<button type="submit" class="button">Start listener updater</button></form> {% if status.listeners %}<span style="color:#2a2;font-weight:bold">&#9679; Running (PID {{ status.listeners|join:", " }})</span>{% else %}<span style="color:#c22;font-weight:bold">&#9679; Not running</span>{% endif %}</div> This is the process that makes sure that the listener count on the website updates
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'start_remaining' %}">{% csrf_token %}<button type="submit" class="button">Start remaining time updater</button></form> {% if status.remaining %}<span style="color:#2a2;font-weight:bold">&#9679; Running (PID {{ status.remaining|join:", " }})</span>{% else %}<span style="color:#c22;font-weight:bold">&#9679; Not running</span>{% endif %}</div> This is the process that makes sure that the progress bar in the bottom right updates
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'start_jingleplayer' %}">{% csrf_token %}<button type="submit" class="button">Start Jingleplayer</button></form> {% if status.jingleplayer %}<span style="color:#2a2;font-weight:bold">&#9679; Running (PID {{ status.jingleplayer|join:", " }})</span>{% else %}<span style="color:#c22;font-weight:bold">&#9679; Not running</span>{% endif %}</div> This is the process that plays a jingle at the top of the hour. It runs at :55, and the jingle is played between :00 and :10 whenever there is a gap between dongs.
-    <hr>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_linkbot' %}">{% csrf_token %}<button type="submit" class="button">Restart Shoes_Linkbot (Discord/IRC)</button></form></div>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_socks' %}">{% csrf_token %}<button type="submit" class="button">Restart Socks (IRC)</button></form></div>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_shoes' %}">{% csrf_token %}<button type="submit" class="button">Restart Shoes (Discord)</button></form></div>
-    <p>If/when you restart one of the bots, please give it at least a minute before trying again.
-    <hr>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_ftp' %}">{% csrf_token %}<button type="submit" class="button">Restarts the FTP-server</button></form></div>
-    <p>After restarting, give it a minute or so.
-    <hr>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_stream' %}">{% csrf_token %}<button type="submit" class="button">Restarts the stream</button></form></div>
-    <p>If you hear bees, the stream is technically still working, but can't for some reason get new song. Restarting may help it.
+
+    <h3>Helpers in the website container</h3>
+    <table class="g2status">
+      <tr><th>Program</th><th>State</th><th>Details</th><th></th></tr>
+      {% for h in helpers %}
+      <tr>
+        <td><b>{{ h.name }}</b><br><small>{{ h.description }}</small></td>
+        <td><span style="color:{% if h.state == 'RUNNING' %}#2a2{% else %}#c22{% endif %};font-weight:bold">&#9679; {{ h.state|lower|capfirst }}</span></td>
+        <td><small>{{ h.detail }}</small></td>
+        <td>
+          {% if h.start_url %}<form class="postlink" method="post" action="{{ h.start_url }}">{% csrf_token %}<button type="submit" class="button">{% if h.state == 'RUNNING' %}Restart{% else %}Start{% endif %}</button></form>{% endif %}
+          {% if h.stop_url and h.state == 'RUNNING' %}<form class="postlink" method="post" action="{{ h.stop_url }}">{% csrf_token %}<button type="submit" class="button">Stop</button></form>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h3>Containers</h3>
+    {% if containers is None %}
+      <p>{% if restarter_configured %}The restarter container is not answering, so container status and the restart buttons are unavailable.{% else %}Not configured: set RESTARTER_TOKEN in .env to show container status and the restart buttons.{% endif %}</p>
+    {% else %}
+    <table class="g2status">
+      <tr><th>Container</th><th>State</th><th>Uptime</th><th>Restarts</th><th>Image</th><th></th></tr>
+      {% for c in containers %}
+      <tr>
+        <td><b>{{ c.name }}</b>{% if c.label %}<br><small>{{ c.label }}</small>{% endif %}</td>
+        <td><span style="color:{% if c.ok %}#2a2{% else %}#c22{% endif %};font-weight:bold">&#9679; {{ c.state|capfirst }}{% if c.health %} ({{ c.health }}){% endif %}</span></td>
+        <td><small>{{ c.since }}</small></td>
+        <td>{{ c.restart_count|default_if_none:"" }}</td>
+        <td><small>{{ c.image }}</small></td>
+        <td>{% if c.restartable %}<form class="postlink" method="post" action="{% url 'restart_container' c.name %}" onsubmit="return confirm('Restart {{ c.name }}?{% if c.name == 'ices' %} The stream stops for everyone for a few seconds.{% endif %}')">{% csrf_token %}<button type="submit" class="button">Restart</button></form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p>After restarting something, please give it at least a minute before trying again.</p>
+    {% endif %}
+    <style>
+      table.g2status { border-collapse: collapse; margin-bottom: 1em; }
+      table.g2status th, table.g2status td { text-align: left; vertical-align: top; padding: 3px 8px; }
+    </style>
     <hr>
     <p> Valid fileformats are: mp3, flac, mp4, m4a, ogg, webm, opus, vqf, mp2, ra, ram, mpc, xm, s3m, it, mod and wma.
     <hr>

@@ -13,7 +13,10 @@ if [ ${#missing[@]} -gt 0 ]; then
   exit 1
 fi
 
+# Files the helpers write, owned by the user they run as. /remaining is a
+# tmpfs that Docker mounts as root.
 touch /home/gbsfm/listeners.txt
+chown gbsfm:gbsfm /home/gbsfm/listeners.txt /remaining
 
 # supervisord runs uWSGI and the helper loops (see docker/supervisord.conf).
 exec supervisord -c /etc/supervisord.conf
