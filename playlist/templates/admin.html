@@ -11,17 +11,6 @@
     <div class="postlinks"><form class="postlink" method="post" action="{% url 'start_remaining' %}">{% csrf_token %}<button type="submit" class="button">Start remaining time updater</button></form> {% if status.remaining %}<span style="color:#2a2;font-weight:bold">&#9679; Running (PID {{ status.remaining|join:", " }})</span>{% else %}<span style="color:#c22;font-weight:bold">&#9679; Not running</span>{% endif %}</div> This is the process that makes sure that the progress bar in the bottom right updates
     <div class="postlinks"><form class="postlink" method="post" action="{% url 'start_jingleplayer' %}">{% csrf_token %}<button type="submit" class="button">Start Jingleplayer</button></form> {% if status.jingleplayer %}<span style="color:#2a2;font-weight:bold">&#9679; Running (PID {{ status.jingleplayer|join:", " }})</span>{% else %}<span style="color:#c22;font-weight:bold">&#9679; Not running</span>{% endif %}</div> This is the process that plays a jingle at the top of the hour. It runs at :55, and the jingle is played between :00 and :10 whenever there is a gap between dongs.
     <hr>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_linkbot' %}">{% csrf_token %}<button type="submit" class="button">Restart Shoes_Linkbot (Discord/IRC)</button></form></div>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_socks' %}">{% csrf_token %}<button type="submit" class="button">Restart Socks (IRC)</button></form></div>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_shoes' %}">{% csrf_token %}<button type="submit" class="button">Restart Shoes (Discord)</button></form></div>
-    <p>If/when you restart one of the bots, please give it at least a minute before trying again.
-    <hr>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_ftp' %}">{% csrf_token %}<button type="submit" class="button">Restarts the FTP-server</button></form></div>
-    <p>After restarting, give it a minute or so.
-    <hr>
-    <div class="postlinks"><form class="postlink" method="post" action="{% url 'restart_stream' %}">{% csrf_token %}<button type="submit" class="button">Restarts the stream</button></form></div>
-    <p>If you hear bees, the stream is technically still working, but can't for some reason get new song. Restarting may help it.
-    <hr>
     <p> Valid fileformats are: mp3, flac, mp4, m4a, ogg, webm, opus, vqf, mp2, ra, ram, mpc, xm, s3m, it, mod and wma.
     <hr>
 

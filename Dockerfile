@@ -41,12 +41,22 @@ COPY . /srv/pydj
 RUN DATABASE_HOST=x DATABASE_USERNAME=x DATABASE_PASSWORD=x SECRET_KEY=build NEXT_PASSWORD=x \
     python manage.py collectstatic --noinput
 
+# uWSGI and the helpers run as this user (supervisord itself stays root).
+# Its uid must be able to write to the song library; on gbs.fm /srv/dongs
+# belongs to uid 1000.
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN groupadd --gid "$APP_GID" gbsfm && \
+    useradd --uid "$APP_UID" --gid "$APP_GID" --home-dir /home/gbsfm \
+        --no-create-home --shell /usr/sbin/nologin gbsfm
+
 # The app calls these by absolute path under /home/gbsfm.
-RUN mkdir -p /home/gbsfm /srv/music /srv/logs /srv/ftpdir /remaining && \
+RUN mkdir -p /home/gbsfm /srv/music /remaining && \
     cp docker/helpers/* /home/gbsfm/ && \
     cp docker/supervisord.conf /etc/supervisord.conf && \
     chmod +x /home/gbsfm/* docker/entrypoint.sh && \
-    touch /home/gbsfm/listeners.txt
+    touch /home/gbsfm/listeners.txt && \
+    chown -R gbsfm:gbsfm /home/gbsfm /remaining
 
 EXPOSE 9000
 

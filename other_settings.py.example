@@ -9,6 +9,5 @@ SECRET_KEY = 'somerandomphrasethatissecret'
 NEXT_PASSWORD = 'password'
 SA_USERNAME = 'username'
 SA_PASSWORD = 'password'
-DRONE_CI = ''
 # Leave False in production. Set True only on a development machine.
 DEBUG = False

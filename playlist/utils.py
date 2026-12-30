@@ -5,7 +5,6 @@ import subprocess
 import os
 import re
 
-from django.conf import settings
 
 #todo move to settings
 HOME_DIR = '/srv/pydj'
@@ -28,54 +27,6 @@ def hashSong(file):
 
 def getSong(song):
   return song.getPath()
-
-def restart_stream():
-  authstring = "Authorization: Bearer " + settings.DRONE_CI
-  print(authstring)
-  Popen(["curl", "-ik", "-X", "POST", "https://drone.hemma.lokal/api/repos/scuttle/gbsfm_streamrestart/builds", "-H", authstring], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
-
-def start_stream():
-  Popen(["killall", "-KILL", "ices"]).wait()
-  olddir = os.curdir
-  os.chdir(settings.LOGIC_DIR)
-  #f = open(settings.LOGIC_DIR+"/pid", 'w')
-  Popen(["ices", "-c", settings.ICES_CONF]).wait()
-  #f.close()
-  os.chdir(olddir)
-
-def stop_stream():
-  Popen(["killall", "-KILL", "ices"]).wait()
-
-def stop_ftp():
-  Popen([HOME_DIR + "/doc/killftp.sh"]).wait()
-
-def start_ftp():
-  Popen([HOME_DIR + "/doc/killftp.sh"]).wait()
-  olddir = os.curdir
-  os.chdir(HOME_DIR + '/')
-  Popen(["python", "manage.py", "ftp"]).wait()
-  os.chdir(olddir)
-
-def restart_ftp():
-  Popen(["curl", "-s", "http://controller/restart-ftp.sh"], \
-  stdin=None, stdout=None, stderr=None, close_fds=True)
-
-def start_stream2():
-  Popen(["killall", "-KILL", "ices"]).wait()
-  Popen(["killall", "-KILL", "sc_trans"]).wait()
-  olddir = os.curdir
-  os.chdir(settings.SCTRANS_DIR)
-  Popen(["./sc_trans", "daemon", settings.SCTRANS_CONF]).wait()
-  os.chdir(settings.LOGIC_DIR)
-  #f = open(settings.LOGIC_DIR+"/pid", 'w')
-  Popen(["ices", "-c", settings.ICES_CONF]).wait()
-  #f.close()
-  os.chdir(olddir)
-
-def stop_stream2():
-  Popen(["killall", "-KILL", "ices"]).wait()
-  Popen(["killall", "-KILL", "sc_trans"]).wait()
 
 def supervisorctl(action, program):
   """Start, stop or restart a helper loop that supervisord runs in the
@@ -127,35 +78,6 @@ def helper_process_status():
       ('jingleplayer', 'playjingle.py'),
     ]
   }
-
-def start_stream3():
-  Popen(["killall", "-KILL", "ices"]).wait()
-  Popen(["killall", "-KILL", "sc_trans"]).wait()
-  Popen(["killall", "-KILL", "sc_serv"]).wait()
-  olddir = os.curdir
-  os.chdir(settings.SCSERV_DIR)
-  Popen(["./sc_serv", "daemon", settings.SCSERV_CONF]).wait()
-  os.chdir(settings.SCTRANS_DIR)
-  Popen(["./sc_trans", "daemon", settings.SCTRANS_CONF]).wait()
-  os.chdir(settings.LOGIC_DIR)
-  #f = open(settings.LOGIC_DIR+"/pid", 'w')
-  Popen(["ices", "-c", settings.ICES_CONF]).wait()
-  #f.close()
-  os.chdir(olddir)
-
-def stop_stream3():
-  Popen(["killall", "-KILL", "ices"]).wait()
-  Popen(["killall", "-KILL", "sc_trans"]).wait()
-  Popen(["killall", "-KILL", "sc_serv"]).wait()
-
-def restart_linkbot():
-  Popen([GBSFM_DIR + "/restartstuff.sh", "gbsfm_gbsfm_linkbot", "hub.hemma.lokal/images/gbsfm_linkbot:latest"])
-
-def restart_socks():
-  Popen([GBSFM_DIR + "/restartstuff.sh", "gbsfm_socks-docker", "hub.hemma.lokal/images/gbsfm-ircbot:latest"])
-
-def restart_shoes():
-  Popen([GBSFM_DIR + "/restartstuff.sh", "gbsfm_shoes-docker", "hub.hemma.lokal/images/gbsfm_discordimage:latest"])
 
 def getObj(table, name, oldid=None):
   #get album/artist object if it exists; otherwise create it
