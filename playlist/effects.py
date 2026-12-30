@@ -21,6 +21,8 @@ EFFECTS = {
   'leaves': 'autumn leaves',
   'hearts': 'hearts',
   'fireworks': 'fireworks',
+  'blur': 'blurry',
+  'mirror': 'mirrored',
 }
 
 
