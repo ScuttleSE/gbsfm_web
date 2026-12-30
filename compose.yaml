@@ -1,0 +1,37 @@
+# gbs.fm website. Deploy from a checkout of this repo:
+#
+#   cp .env.example .env && chmod 600 .env   # then fill it in
+#   docker compose build --pull
+#   docker compose up -d
+#
+# The reverse proxy (Caddy) runs as its own compose project on the same
+# external `gbsfm` network and proxies to gbsfm-web:9000.
+
+name: gbsfm-web
+
+services:
+  gbsfm-web:
+    build: .
+    image: gbsfm/web:latest
+    # Caddy reaches the site by this name.
+    container_name: gbsfm-web
+    restart: always
+    env_file: .env
+    volumes:
+      # Song library (paths in playlist_songdir start with /srv/music)
+      - /srv/dongs:/srv/music
+      # Progress-bar file written by the remaining helper
+      - type: tmpfs
+        target: /remaining
+        tmpfs:
+          size: 1048576
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  default:
+    name: gbsfm
+    external: true
