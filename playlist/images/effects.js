@@ -1,14 +1,20 @@
 /*
  * Site-wide visual effects (snow, leaves, ...), chosen by admins on /effects.
  *
- * master.html loads this file, then effect-<name>.js for each active effect.
- * The script tag of this file says which effects are active:
- *   <script src="/images/effects.js" data-effects="snow,leaves" data-preview="1">
+ * master.html loads this file, then effect-<name>.js for every effect that
+ * is on or scheduled. The script tag of this file says when they run:
+ *   data-effects  effects that are on now: "snow,leaves"
+ *   data-schedule scheduled ones: [["fireworks", startMs, endMs], ...]
+ *   data-now      the server's clock (ms), so a wrong visitor clock is no problem
+ *   data-labels   {"snow": "snow", ...} for the sidebar link
+ *   data-preview  set on the preview on /effects: run regardless of choices
+ * The page checks the schedule every 20 seconds, so a page left open starts
+ * and stops scheduled effects by itself.
  *
- * Normally the sidebar link #effect-toggle turns all active effects on or
- * off, and each visitor's choice is kept in their browser (localStorage).
- * Visitors who ask their system for reduced motion start with them off.
- * With data-preview (the preview on /effects) they always run.
+ * The sidebar link #effect-toggle (shown while something is on) turns the
+ * active effects off or on, and each visitor's choice is kept in their
+ * browser (localStorage). Visitors who ask their system for reduced motion
+ * start with them off.
  *
  * An effect file registers itself with
  *   GBSFM.effects['<name>'] = GBSFM.canvasEffect({init: ..., frame: ...});
@@ -88,8 +94,17 @@ GBSFM.rand = function (min, max) { return min + Math.random() * (max - min); };
 
 (function () {
   var script = document.currentScript;
-  var names = ((script && script.getAttribute('data-effects')) || '').split(',').filter(Boolean);
-  var preview = !!(script && script.getAttribute('data-preview'));
+  function data(name, fallback) {
+    var value = script && script.getAttribute('data-' + name);
+    return value === null || value === undefined || value === '' ? fallback : value;
+  }
+  var always = data('effects', '').split(',').filter(Boolean);
+  var schedule = JSON.parse(data('schedule', '[]'));  // [[name, startMs, endMs], ...]
+  var labels = JSON.parse(data('labels', '{}'));
+  var preview = !!data('preview', '');
+  // Use the server's clock, not the visitor's: offset between the two.
+  var clockOffset = Number(data('now', Date.now())) - Date.now();
+  var CHECK_EVERY = 20000;  // ms; how quickly a schedule starts or ends on an open page
 
   function storageKey(name) { return 'gbsfm-effect-' + name; }
 
@@ -101,6 +116,7 @@ GBSFM.rand = function (min, max) { return min + Math.random() * (max - min); };
     try { window.localStorage.setItem(storageKey(name), on ? 'on' : 'off'); } catch (e) {}
   }
 
+  // Whether the visitor wants this effect (their sidebar choice).
   function wanted(name) {
     if (preview) return true;
     var c = choice(name);
@@ -109,35 +125,52 @@ GBSFM.rand = function (min, max) { return min + Math.random() * (max - min); };
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  // Effects that are on for the site right now (always on, or scheduled now).
+  function activeNow() {
+    var now = Date.now() + clockOffset, names = always.slice();
+    schedule.forEach(function (s) {
+      if (s[1] <= now && now < s[2] && names.indexOf(s[0]) < 0) names.push(s[0]);
+    });
+    return names;
+  }
+
   function setUp() {
     var running = {};
+    var toggle = document.getElementById('effect-toggle');
+    var toggleBox = document.getElementById('effect-toggle-box');
+
     function set(name, on) {
       var effect = GBSFM.effects[name];
       if (!effect || !!running[name] === on) return;
       if (on) effect.start(); else effect.stop();
       running[name] = on;
     }
-    function anyRunning() {
-      return names.some(function (name) { return running[name]; });
-    }
 
-    names.forEach(function (name) { set(name, wanted(name)); });
-
-    var toggle = document.getElementById('effect-toggle');
-    if (!toggle || preview) return;
-    var label = toggle.getAttribute('data-label') || 'effects';
-    function show() {
-      var on = anyRunning();
+    function update() {
+      var active = activeNow();
+      Object.keys(GBSFM.effects).forEach(function (name) {
+        set(name, active.indexOf(name) >= 0 && wanted(name));
+      });
+      if (!toggle || preview) return;
+      var label = active.length === 1 ? (labels[active[0]] || active[0]) : 'effects';
+      var on = active.some(function (name) { return running[name]; });
       toggle.textContent = label + ': ' + (on ? 'on' : 'off');
       toggle.title = 'Turn ' + label + (on ? ' off' : ' on');
+      if (toggleBox) toggleBox.style.display = active.length ? '' : 'none';
     }
-    toggle.onclick = function (event) {
-      event.preventDefault();
-      var on = !anyRunning();
-      names.forEach(function (name) { remember(name, on); set(name, on); });
-      show();
-    };
-    show();
+
+    if (toggle && !preview) {
+      toggle.onclick = function (event) {
+        event.preventDefault();
+        var active = activeNow();
+        var on = !active.some(function (name) { return running[name]; });
+        active.forEach(function (name) { remember(name, on); });
+        update();
+      };
+    }
+
+    update();
+    if (schedule.length) window.setInterval(update, CHECK_EVERY);
   }
 
   if (document.readyState === 'loading') {

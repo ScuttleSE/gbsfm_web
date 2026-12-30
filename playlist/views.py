@@ -145,17 +145,30 @@ def effects(request):
   # only Apply saves them for everyone.
   from playlist import effects as site_effects
   if request.method == "POST":
-    names = site_effects.parse(','.join(request.POST.getlist('effects')))
-    site_effects.set_effects(names)
-    labels = ', '.join(site_effects.EFFECTS[name] for name in names)
-    messages.add_message(request, messages.SUCCESS,
-                         f"Live for everyone now: {labels}." if names else "All effects are off for everyone now.")
+    action = request.POST.get('action', 'apply')
+    if action == 'add_schedule':
+      try:
+        site_effects.add_schedule(request.POST.get('effect', ''), request.POST.get('start', ''),
+                                  request.POST.get('end', ''), request.POST.get('tz', ''))
+        messages.add_message(request, messages.SUCCESS, "Schedule added.")
+      except ValueError as e:
+        messages.add_message(request, messages.ERROR, f"Schedule not added: {e}")
+    elif action == 'remove_schedule':
+      site_effects.remove_schedule(request.POST.get('id', ''))
+      messages.add_message(request, messages.SUCCESS, "Schedule removed.")
+    else:
+      names = site_effects.parse(','.join(request.POST.getlist('effects')))
+      site_effects.set_effects(names)
+      labels = ', '.join(site_effects.EFFECTS[name] for name in names)
+      messages.add_message(request, messages.SUCCESS,
+                           f"Live for everyone now: {labels}." if names else "All effects are off for everyone now.")
     return HttpResponseRedirect(reverse('effects'))
   current = site_effects.current_effects()
   return render(request, 'effects.html', {
     'effects': [(name, label, name in current) for name, label in site_effects.EFFECTS.items()],
     'live_labels': ', '.join(site_effects.EFFECTS[name] for name in current),
     'preview_parameter': site_effects.PREVIEW_PARAMETER,
+    'schedules': site_effects.schedule_rows(),
   })
 
 

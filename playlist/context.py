@@ -9,18 +9,25 @@ from django.conf import settings
 
 def siteEffectContextProcessor(request):
   """The site effects (snow, ...) that master.html loads, see /effects."""
-  from playlist.effects import EFFECTS, effects_for
+  import json, time
+  from playlist.effects import EFFECTS, page_effects
   # Not on /effects itself: there the preview frame shows them.
   if request.resolver_match and request.resolver_match.url_name == 'effects':
     return {}
-  names, preview = effects_for(request)
+  always, upcoming, preview = page_effects(request)
+  loaded = {name for name, _, _ in upcoming} | set(always)
+  names = [name for name in EFFECTS if name in loaded]  # scripts to load
   if not names:
     return {}
   return {
     'site_effects': names,
-    'site_effects_csv': ','.join(names),
+    'site_effects_csv': ','.join(always),
+    # Times in milliseconds since 1970, like JavaScript's Date.now().
+    'site_effects_schedule': json.dumps([[name, int(start.timestamp() * 1000), int(end.timestamp() * 1000)]
+                                         for name, start, end in upcoming]),
+    'site_effects_now': int(time.time() * 1000),
+    'site_effects_labels': json.dumps({name: EFFECTS[name] for name in names}),
     'site_effects_preview': preview,
-    'site_effects_label': EFFECTS[names[0]] if len(names) == 1 else 'effects',
   }
 
 def listenersContextProcessor(request):
