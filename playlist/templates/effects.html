@@ -1,0 +1,97 @@
+{% extends "master.html" %}
+
+{% block title %}Effects - GBS-FM{% endblock %}
+
+{% block main %}
+  <div class="playlist">
+    <h3>Site effects</h3>
+    <p>Live for everyone now: <b>{{ live_labels|default:"none" }}</b></p>
+    <p>Tick effects to try them in the preview below. Nobody else sees them until
+       you press <b>Apply</b>. Visitors can turn effects off for themselves with
+       the link in the sidebar; people who ask their system for reduced motion
+       start with them off.</p>
+
+    <form method="post" action="{% url 'effects' %}" id="effectsform">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="apply">
+      {% for name, label, live in effects %}
+      <label style="margin-right:1.5em"><input type="checkbox" name="effects" value="{{ name }}"{% if live %} checked{% endif %}> {{ label|capfirst }}</label>
+      {% endfor %}
+      <input type="submit" value="Apply" />
+      <span id="effectsdirty" style="display:none;color:#c22;font-weight:bold">&nbsp;Not applied yet</span>
+    </form>
+
+    <h3>Scheduled</h3>
+    <p>A scheduled effect turns itself on and off at the times given, also on pages
+       people already have open (within about 20 seconds). Times are in your
+       time zone, <b id="effectstz">?</b>.</p>
+    {% if schedules %}
+    <table class="g2status">
+      <tr><th>Effect</th><th>From</th><th>To</th><th></th><th></th></tr>
+      {% for s in schedules %}
+      <tr>
+        <td>{{ s.label|capfirst }}</td>
+        <td>{{ s.start }}</td>
+        <td>{{ s.end }} <small>({{ s.tz }})</small></td>
+        <td><span style="color:{% if s.status == 'running now' %}#2a2{% elif s.status == 'ended' %}#888{% else %}#555{% endif %};font-weight:bold">{{ s.status|capfirst }}</span></td>
+        <td><form method="post" action="{% url 'effects' %}">{% csrf_token %}
+          <input type="hidden" name="action" value="remove_schedule"><input type="hidden" name="id" value="{{ s.id }}">
+          <input type="submit" value="Remove" /></form></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p><i>Nothing scheduled.</i></p>
+    {% endif %}
+    <form method="post" action="{% url 'effects' %}" id="scheduleform">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_schedule">
+      <input type="hidden" name="tz" id="scheduletz" value="">
+      <select name="effect">
+        {% for name, label, live in effects %}<option value="{{ name }}">{{ label|capfirst }}</option>{% endfor %}
+      </select>
+      from <input type="datetime-local" name="start" required>
+      to <input type="datetime-local" name="end" required>
+      <input type="submit" value="Add schedule" />
+    </form>
+
+    <h3>Preview</h3>
+    <p><small>The front page with the effects ticked above:</small></p>
+    <iframe id="effectspreview" title="Preview of the front page with the ticked effects"
+            style="width:100%;height:600px;border:1px solid #888;background:#fff"></iframe>
+  </div>
+
+  <script>
+  (function () {
+    var form = document.getElementById('effectsform');
+    var frame = document.getElementById('effectspreview');
+    var dirty = document.getElementById('effectsdirty');
+    var boxes = form.querySelectorAll('input[name=effects]');
+
+    function ticked() {
+      var names = [];
+      for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) names.push(boxes[i].value);
+      return names.join(',');
+    }
+    var live = ticked();
+
+    function update() {
+      var names = ticked();
+      frame.src = '/?{{ preview_parameter }}=' + encodeURIComponent(names);
+      dirty.style.display = names === live ? 'none' : '';
+    }
+    for (var i = 0; i < boxes.length; i++) boxes[i].onchange = update;
+    update();
+
+    // Schedule times are entered in the admin's own time zone.
+    var tz = (window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+    document.getElementById('scheduletz').value = tz;
+    document.getElementById('effectstz').textContent = tz;
+  })();
+  </script>
+  <style>
+    table.g2status { border-collapse: collapse; margin-bottom: 1em; }
+    table.g2status th, table.g2status td { text-align: left; vertical-align: top; padding: 3px 8px; }
+    table.g2status form { margin: 0; }
+  </style>
+{% endblock %}
