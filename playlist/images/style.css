@@ -111,6 +111,40 @@ a.boxed, #id_query {
   -webkit-box-shadow:1px 0px 1px rgba(0,0,0,0.5);
   z-index:50;
 }
+/* Set by master.html only when the menu is taller than the window (e.g. when
+   zoomed in). Scrolling clips the menu sideways, so the buttons and the quick
+   search box are made to fit inside it instead of sticking out. */
+#leftmenu.scrolls {
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+/* Chrome ignores the ::-webkit-scrollbar rules below when these are set */
+@supports not selector(::-webkit-scrollbar) {
+  #leftmenu.scrolls {
+    scrollbar-width:thin;
+    scrollbar-color:rgba(0,0,0,0.2) transparent;
+  }
+}
+#leftmenu.scrolls::-webkit-scrollbar {
+  width:6px;
+}
+#leftmenu.scrolls::-webkit-scrollbar-thumb {
+  background:rgba(0,0,0,0.2);
+  border-radius:3px;
+}
+#leftmenu.scrolls #mainmenu {
+  padding-left:14px;
+  padding-right:3px;
+}
+#leftmenu.scrolls a.boxed, #leftmenu.scrolls #id_query {
+  width:auto;
+  overflow:hidden;
+  white-space:nowrap;
+}
+#leftmenu.scrolls #id_query, #leftmenu.scrolls #id_query:hover {
+  width:100%;
+  box-sizing:border-box;
+}
 #bottomcont {
   position:fixed;
   bottom:0px;
