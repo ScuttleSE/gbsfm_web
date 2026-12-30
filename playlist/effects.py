@@ -23,6 +23,7 @@ EFFECTS = {
   'fireworks': 'fireworks',
   'blur': 'blurry',
   'mirror': 'mirrored',
+  'letters': 'falling letters',
 }
 
 
