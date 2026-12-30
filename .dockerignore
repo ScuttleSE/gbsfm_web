@@ -1,0 +1,15 @@
+.git
+.idea
+**/__pycache__
+*.pyc
+.env
+.env.*
+!.env.example
+gbsfm/other_settings.py
+other_settings.py
+# virtualenv files, if someone created one in the checkout
+/bin
+/include
+/lib
+/lib64
+/pyvenv.cfg
