@@ -184,7 +184,7 @@ GBSFM.textEdits = function () {
  * added(elements) is called with each batch of new unit elements.
  */
 GBSFM.wrapText = function (options) {
-  var className = options.className, originals = [], observer = null;
+  var className = options.className, originals = [], observer = null, style = null;
 
   function graphemes(text) {
     if (window.Intl && Intl.Segmenter) {
@@ -242,6 +242,8 @@ GBSFM.wrapText = function (options) {
 
   return {
     start: function () {
+      // Underlines of links are not drawn through inline-blocks; pass them on.
+      style = GBSFM.addStyle('a .' + className + ',a .' + className + ' *{text-decoration:inherit}');
       var made = [];
       wrapTree(document.body, made);
       if (options.added && made.length) options.added(made);
@@ -265,6 +267,8 @@ GBSFM.wrapText = function (options) {
         if (pair[0].parentNode) pair[0].parentNode.replaceChild(pair[1], pair[0]);
       });
       originals = [];
+      if (style) style.parentNode.removeChild(style);
+      style = null;
     }
   };
 };
@@ -289,12 +293,54 @@ GBSFM.windowCentreOrigin = function (element) {
   return (window.innerWidth / 2 - x) + 'px ' + (window.innerHeight / 2 - y) + 'px';
 };
 
+// Clears inline style properties an effect set, without leaving an empty
+// style="" behind.
+GBSFM.clearStyle = function (element, properties) {
+  properties.forEach(function (p) { element.style.removeProperty(p); });
+  if (!element.getAttribute('style')) element.removeAttribute('style');
+};
+
 // Adds a <style> element and returns it (remove it in stop()).
 GBSFM.addStyle = function (css) {
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
   return style;
+};
+
+/*
+ * For full-window layers (blurry, flashlight): a CSS mask with a hole around
+ * the pointer (at --gbsfm-x/--gbsfm-y) and one around the sidebar on/off
+ * link, so the link can always be read. The menu's own z-index keeps the
+ * link below such layers, so lifting it above them is no option.
+ *   layer.style.maskImage = GBSFM.holeMask(radius, soft);
+ *   var stopHole = GBSFM.toggleHole(layer);   // keeps the link's hole in place
+ */
+GBSFM.holeMask = function (radius, soft) {
+  return 'radial-gradient(circle at var(--gbsfm-x) var(--gbsfm-y), transparent ' + (radius - soft) +
+         'px, #000 ' + radius + 'px), radial-gradient(circle at var(--gbsfm-tx) var(--gbsfm-ty), ' +
+         'transparent var(--gbsfm-tr), #000 calc(var(--gbsfm-tr) + 10px))';
+};
+GBSFM.maskCss = function (mask) {
+  return '-webkit-mask-image:' + mask + ';mask-image:' + mask +
+         ';-webkit-mask-composite:source-in;mask-composite:intersect;';
+};
+GBSFM.toggleHole = function (layer) {
+  function place() {
+    var box = document.getElementById('effect-toggle-box');
+    var r = box && box.offsetParent ? box.getBoundingClientRect() : null;
+    var on = r && r.width > 0;
+    layer.style.setProperty('--gbsfm-tx', (on ? r.left + r.width / 2 : -999) + 'px');
+    layer.style.setProperty('--gbsfm-ty', (on ? r.top + r.height / 2 : -999) + 'px');
+    layer.style.setProperty('--gbsfm-tr', (on ? Math.max(r.width, r.height) / 2 + 6 : 0) + 'px');
+  }
+  place();
+  var timer = window.setInterval(place, 1000);
+  window.addEventListener('resize', place);
+  return function () {
+    window.clearInterval(timer);
+    window.removeEventListener('resize', place);
+  };
 };
 
 // Follows the mouse (or finger): calls move(x, y) in window coordinates.

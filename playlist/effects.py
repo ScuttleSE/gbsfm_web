@@ -28,6 +28,10 @@ EFFECTS = {
   'zalgo': 'zalgo',
   'fonts': 'font roulette',
   'emoji': 'emoji creep',
+  'shy': 'shy letters',
+  'googly': 'googly eyes',
+  'flashlight': 'flashlight',
+  'ripples': 'ripples',
 }
 
 
