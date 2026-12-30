@@ -23,8 +23,9 @@
 
     <h3>Scheduled</h3>
     <p>A scheduled effect turns itself on and off at the times given, also on pages
-       people already have open (within about 20 seconds). Times are in your
-       time zone, <b id="effectstz">?</b>.</p>
+       people already have open. Times are in your time zone,
+       <b id="effectstz">?</b>. <i>Random effect every hour</i> picks a new effect
+       on the hour, the same for everyone, never the same twice in a row.</p>
     {% if schedules %}
     <table class="g2status">
       <tr><th>Effect</th><th>From</th><th>To</th><th></th><th></th></tr>
@@ -47,12 +48,19 @@
       {% csrf_token %}
       <input type="hidden" name="action" value="add_schedule">
       <input type="hidden" name="tz" id="scheduletz" value="">
-      <select name="effect">
+      <select name="effect" id="scheduleeffect">
         {% for name, label, live in effects %}<option value="{{ name }}">{{ label|capfirst }}</option>{% endfor %}
+        <option value="{{ random_value }}">{{ random_label|capfirst }}</option>
       </select>
       from <input type="datetime-local" name="start" required>
       to <input type="datetime-local" name="end" required>
       <input type="submit" value="Add schedule" />
+      <div id="schedulepool" style="display:none;margin-top:.5em">
+        Choose from (none ticked: all):
+        {% for name, label, live in effects %}
+        <label style="margin-right:1.5em"><input type="checkbox" name="pool" value="{{ name }}"> {{ label|capfirst }}</label>
+        {% endfor %}
+      </div>
     </form>
 
     <h3>Preview</h3>
@@ -87,6 +95,12 @@
     var tz = (window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
     document.getElementById('scheduletz').value = tz;
     document.getElementById('effectstz').textContent = tz;
+
+    var effectSelect = document.getElementById('scheduleeffect');
+    effectSelect.onchange = function () {
+      document.getElementById('schedulepool').style.display =
+        effectSelect.value === '{{ random_value }}' ? '' : 'none';
+    };
   })();
   </script>
   <style>

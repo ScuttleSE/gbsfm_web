@@ -4,13 +4,13 @@
  * master.html loads this file, then effect-<name>.js for every effect that
  * is on or scheduled. The script tag of this file says when they run:
  *   data-effects  effects that are on now: "snow,leaves"
- *   data-schedule scheduled ones: [["fireworks", startMs, endMs], ...]
+ *   data-schedule scheduled ones: [["fireworks", startMs, endMs], ...]; a
+ *                 4th element names the random schedule an entry is part of
  *   data-now      the server's clock (ms), so a wrong visitor clock is no problem
  *   data-labels   {"snow": "snow", ...} for the sidebar link
  *   data-preview  set on the preview on /effects: run regardless of choices,
  *                 and slow effects (tilt, drift, ...) go faster (GBSFM.preview)
- * The page checks the schedule every 20 seconds, so a page left open starts
- * and stops scheduled effects by itself.
+ * A page left open starts and stops scheduled effects by itself, on time.
  *
  * The sidebar link #effect-toggle (shown while something is on) turns the
  * active effects off or on, and each visitor's choice is kept in their
@@ -406,7 +406,7 @@ GBSFM.followPointer = function (move) {
   GBSFM.preview = preview;
   // Use the server's clock, not the visitor's: offset between the two.
   var clockOffset = Number(data('now', Date.now())) - Date.now();
-  var CHECK_EVERY = 20000;  // ms; how quickly a schedule starts or ends on an open page
+  var CHECK_EVERY = 60000;  // ms; also check now and then (after sleep, ...)
 
   function storageKey(name) { return 'gbsfm-effect-' + name; }
 
@@ -425,6 +425,15 @@ GBSFM.followPointer = function (move) {
     if (c === 'on') return true;
     if (c === 'off') return false;
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // Names that one sidebar choice is for: the active effects, and every
+  // effect of a random schedule that is running (so turning it off lasts).
+  function choiceNames(active) {
+    var now = Date.now() + clockOffset, groups = {}, names = active.slice();
+    schedule.forEach(function (s) { if (s[3] && s[1] <= now && now < s[2]) groups[s[3]] = true; });
+    schedule.forEach(function (s) { if (groups[s[3]] && names.indexOf(s[0]) < 0) names.push(s[0]); });
+    return names;
   }
 
   // Effects that are on for the site right now (always on, or scheduled now).
@@ -466,13 +475,28 @@ GBSFM.followPointer = function (move) {
         event.preventDefault();
         var active = activeNow();
         var on = !active.some(function (name) { return running[name]; });
-        active.forEach(function (name) { remember(name, on); });
+        choiceNames(active).forEach(function (name) { remember(name, on); });
         update();
       };
     }
 
+    // Wake up when the next scheduled effect starts or ends.
+    function wakeAtNextChange() {
+      var now = Date.now() + clockOffset, next = Infinity;
+      schedule.forEach(function (s) {
+        if (s[1] > now) next = Math.min(next, s[1]);
+        if (s[2] > now) next = Math.min(next, s[2]);
+      });
+      if (next === Infinity) return;
+      window.setTimeout(function () { update(); wakeAtNextChange(); },
+                        Math.min(next - now + 100, 86400000));
+    }
+
     update();
-    if (schedule.length) window.setInterval(update, CHECK_EVERY);
+    if (schedule.length) {
+      wakeAtNextChange();
+      window.setInterval(update, CHECK_EVERY);
+    }
   }
 
   if (document.readyState === 'loading') {

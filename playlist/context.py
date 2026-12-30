@@ -15,16 +15,18 @@ def siteEffectContextProcessor(request):
   if request.resolver_match and request.resolver_match.url_name == 'effects':
     return {}
   always, upcoming, preview = page_effects(request)
-  loaded = {name for name, _, _ in upcoming} | set(always)
+  loaded = {entry[0] for entry in upcoming} | set(always)
   names = [name for name in EFFECTS if name in loaded]  # scripts to load
   if not names:
     return {}
   return {
     'site_effects': names,
     'site_effects_csv': ','.join(always),
-    # Times in milliseconds since 1970, like JavaScript's Date.now().
+    # Times in milliseconds since 1970, like JavaScript's Date.now(), and
+    # the random schedule an entry belongs to, if any.
     'site_effects_schedule': json.dumps([[name, int(start.timestamp() * 1000), int(end.timestamp() * 1000)]
-                                         for name, start, end in upcoming]),
+                                         + ([group] if group else [])
+                                         for name, start, end, group in upcoming]),
     'site_effects_now': int(time.time() * 1000),
     'site_effects_labels': json.dumps({name: EFFECTS[name] for name in names}),
     'site_effects_preview': preview,
