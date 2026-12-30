@@ -300,6 +300,40 @@ GBSFM.clearStyle = function (element, properties) {
   if (!element.getAttribute('style')) element.removeAttribute('style');
 };
 
+/*
+ * Keeps the transform-origin of the page blocks at the middle of the window
+ * (also while scrolling) for the effects that turn the page. Shared by those
+ * effects: call use() in start() and release() in stop().
+ */
+GBSFM.pivot = (function () {
+  var users = 0, blocks = [], timer = null;
+  function place() {
+    blocks.forEach(function (el) { GBSFM.clearStyle(el, ['transform-origin']); });
+    blocks = GBSFM.pageBlocks();
+    blocks.forEach(function (el) { el.style.transformOrigin = GBSFM.windowCentreOrigin(el); });
+  }
+  return {
+    use: function () {
+      if (users++ === 0) {
+        place();
+        window.addEventListener('scroll', place, {passive: true});
+        window.addEventListener('resize', place);
+        timer = window.setInterval(place, 5000);  // the page may have changed
+      }
+      return blocks;
+    },
+    blocks: function () { return blocks; },
+    release: function () {
+      if (users === 0 || --users > 0) return;
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+      window.clearInterval(timer);
+      blocks.forEach(function (el) { GBSFM.clearStyle(el, ['transform-origin']); });
+      blocks = [];
+    }
+  };
+})();
+
 // Adds a <style> element and returns it (remove it in stop()).
 GBSFM.addStyle = function (css) {
   var style = document.createElement('style');

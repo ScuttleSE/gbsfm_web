@@ -32,6 +32,11 @@ EFFECTS = {
   'googly': 'googly eyes',
   'flashlight': 'flashlight',
   'ripples': 'ripples',
+  'drunk': 'drunk',
+  'drift': 'continental drift',
+  'tilt': 'tilt',
+  'melt': 'melting',
+  'vhs': 'VHS',
 }
 
 
