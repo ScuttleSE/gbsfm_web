@@ -52,7 +52,7 @@ GBSFM.effects.emoji = (function () {
   return {
     start: function () {
       edits = GBSFM.textEdits();
-      timer = window.setInterval(function () { if (!document.hidden) creep(); }, 2500);
+      timer = window.setInterval(function () { if (!document.hidden) creep(); }, GBSFM.preview ? 800 : 2500);
     },
     stop: function () {
       window.clearInterval(timer);

@@ -68,7 +68,7 @@ GBSFM.effects.melt = (function () {
         'border-radius:0 0 2px 2px;height:calc(var(--m,0)*1.1px);' +
         'background:linear-gradient(currentColor,transparent);opacity:.6;transition:height 3s linear}');
       text.start();
-      timer = window.setInterval(heat, 400);
+      timer = window.setInterval(heat, GBSFM.preview ? 100 : 400);
     },
     stop: function () {
       window.clearInterval(timer);
