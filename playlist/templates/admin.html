@@ -46,7 +46,7 @@
       table.g2status th, table.g2status td { text-align: left; vertical-align: top; padding: 3px 8px; }
     </style>
     <hr>
-    <p> Valid fileformats are: mp3, flac, mp4, m4a, ogg, webm, opus, vqf, mp2, ra, ram, mpc, xm, s3m, it, mod and wma.
+    <p>Valid fileformats are: {{ formats|join:", " }}.</p>
     <hr>
 
     <form action='{% url 'g2admin' %}' method="POST">

@@ -135,6 +135,7 @@ def g2admin(request):
     } for name, description, start, stop in utils.HELPERS],
     "containers": utils.container_status(),
     "restarter_configured": bool(settings.RESTARTER_TOKEN),
+    "formats": UploadedFile.supported_types,
   })
 
 
