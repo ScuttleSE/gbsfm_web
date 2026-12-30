@@ -38,10 +38,8 @@ WORKDIR /srv/pydj
 COPY . /srv/pydj
 
 # collectstatic only needs settings to import; give it throwaway values.
-RUN printf "DATABASE_HOST=''\nDATABASE_USERNAME=''\nDATABASE_PASSWORD=''\nSECRET_KEY='build'\nSA_USERNAME=''\nSA_PASSWORD=''\nNEXT_PASSWORD=''\nDRONE_CI=''\n" \
-        > gbsfm/other_settings.py && \
-    python manage.py collectstatic --noinput && \
-    rm gbsfm/other_settings.py
+RUN DATABASE_HOST=x DATABASE_USERNAME=x DATABASE_PASSWORD=x SECRET_KEY=build NEXT_PASSWORD=x \
+    python manage.py collectstatic --noinput
 
 # The app calls these by absolute path under /home/gbsfm.
 RUN mkdir -p /home/gbsfm /srv/music /srv/logs /srv/ftpdir /remaining && \
