@@ -240,6 +240,23 @@ class SongSet(QuerySet):
     return super(SongSet, self).annotate(on_playlist=Count('entries')).\
                                           extra(select=select)
 
+def mark_playable(songs):
+  """Set on_playlist and recently_played on a list of songs, as check_playable does.
+
+  Use this on one page of results: check_playable computes both values for every
+  row the query matches, which is slow for broad searches.
+  """
+  songs = list(songs)
+  ids = [song.id for song in songs]
+  on_playlist = set(PlaylistEntry.objects.filter(song_id__in=ids).values_list('song_id', flat=True))
+  since = timezone.now() - datetime.timedelta(hours=int(settings.REPLAY_INTERVAL))
+  recent = set(OldPlaylistEntry.objects.filter(song_id__in=ids, playtime__gt=since)
+               .values_list('song_id', flat=True))
+  for song in songs:
+    song.on_playlist = int(song.id in on_playlist)
+    song.recently_played = int(song.id in recent)
+  return songs
+
 class SongManager(models.Manager):
   def get_queryset(self):
     return SongSet(self.model)  #force Song to use extended queryset
