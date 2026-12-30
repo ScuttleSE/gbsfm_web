@@ -126,6 +126,18 @@ function setupSearch() {
 }
 
 /**
+* Lets the side menu scroll when it is taller than the window, e.g. when
+* zoomed in. Only then, since scrolling clips the bits that stick out of it.
+**/
+function fitLeftMenu() {
+  var menu = $('#leftmenu');
+  menu.removeClass('scrolls');
+  if (menu[0] && menu[0].scrollHeight > menu[0].clientHeight) {
+    menu.addClass('scrolls');
+  }
+}
+
+/**
 * Set up comment box properly
 **/
 function setupComment() {
@@ -323,6 +335,9 @@ $(document).ready(function(){
 
   //loops
   setupSearch();
+  fitLeftMenu();
+  $(window).bind('resize', fitLeftMenu);
+  $(window).bind('load', fitLeftMenu);
   secondLoop();
   ajaxLoop();
   setTimeout('hideMessages()', MESSAGES_DELAY);
