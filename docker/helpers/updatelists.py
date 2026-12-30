@@ -5,7 +5,7 @@ import time
 
 import schedule
 
-import dbconfig
+import common
 
 TOP_SONGS = "SELECT COUNT(o.song_id) AS count, o.song_id, s.title AS song, \
                     ar.`name` AS artist, al.`name` AS album, ar.id AS artist_id, al.id AS album_id \
@@ -50,7 +50,7 @@ LISTS = {
 
 
 def updatelists():
-    connection = dbconfig.connect()
+    connection = common.connect()
     try:
         for name, sql in LISTS.items():
             query = connection.cursor()
@@ -64,8 +64,9 @@ def updatelists():
 def safe_updatelists():
     try:
         updatelists()
+        print('updatelists: top lists written', flush=True)
     except Exception as e:  # keep the daily schedule alive if one run fails
-        print(f'updatelists failed: {e}')
+        print(f'updatelists: failed: {e}', flush=True)
 
 
 safe_updatelists()
