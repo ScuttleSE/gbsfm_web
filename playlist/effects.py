@@ -42,6 +42,7 @@ EFFECTS = {
   'eater': 'letter-eater',
   'ghosts': 'ghost cursors',
   'dvd': 'DVD logo',
+  'america': 'America, fuck yeah!',
 }
 
 
