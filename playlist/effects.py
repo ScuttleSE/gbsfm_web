@@ -24,6 +24,23 @@ EFFECTS = {
   'blur': 'blurry',
   'mirror': 'mirrored',
   'letters': 'falling letters',
+  'gremlins': 'gremlins',
+  'zalgo': 'zalgo',
+  'fonts': 'font roulette',
+  'emoji': 'emoji creep',
+  'shy': 'shy letters',
+  'googly': 'googly eyes',
+  'flashlight': 'flashlight',
+  'ripples': 'ripples',
+  'drunk': 'drunk',
+  'drift': 'continental drift',
+  'tilt': 'tilt',
+  'melt': 'melting',
+  'vhs': 'VHS',
+  'bees': 'bees',
+  'eater': 'letter-eater',
+  'ghosts': 'ghost cursors',
+  'dvd': 'DVD logo',
 }
 
 

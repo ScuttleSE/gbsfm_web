@@ -13,7 +13,8 @@ GBSFM.effects.letters = (function () {
   function skip(element) {
     for (var e = element; e; e = e.parentElement) {
       if (SKIP[e.nodeName.toUpperCase()] || e.isContentEditable || e.id === 'effect-toggle-box' ||
-          e.classList.contains('gbsfm-gap') || e.classList.contains('gbsfm-mirror')) return true;
+          e.hasAttribute('data-gbsfm-fx') ||
+          e.classList.contains('gbsfm-gap')) return true;
     }
     return false;
   }
@@ -56,6 +57,7 @@ GBSFM.effects.letters = (function () {
     var computed = getComputedStyle(gap.parentElement);
     var piece = document.createElement('span');
     piece.className = 'gbsfm-falling';
+    GBSFM.fx(piece);
     piece.textContent = letterNode.nodeValue;
     piece.style.font = computed.font;
     piece.style.color = computed.color;
