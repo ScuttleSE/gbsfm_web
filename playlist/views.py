@@ -62,20 +62,12 @@ LIVE = settings.IS_LIVE
 if LIVE:
   from playlist.sa import SAProfile, IDNotFoundError
 
-PIDFILE = settings.LOGIC_DIR + "/pid"
 SA_PREFIX = "http://forums.somethingawful.com/member.php?action=getinfo&username="
 MAX_EVENTS = 20  # maximum number of events premissible for one event type
 
 
 def now():
   return " ".join(datetime.datetime.now().isoformat().split("T"))
-
-
-@permission_required('playlist.start_stream')
-@require_POST
-def restart_stream(request):
-  utils.restart_stream()
-  return HttpResponseRedirect(reverse('g2admin'))
 
 
 @permission_required('playlist.start_stream')
@@ -110,83 +102,6 @@ def start_remaining(request):
 def start_jingleplayer(request):
   utils.start_jingleplayer()
   return HttpResponseRedirect(reverse('g2admin'))
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def stop_stream(request):
-  utils.stop_stream()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.start_stream')
-@require_POST
-def start_stream2(request):
-  utils.start_stream2()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def stop_stream2(request):
-  utils.stop_stream2()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.start_stream')
-@require_POST
-def start_stream3(request):
-  utils.start_stream3()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def stop_stream3(request):
-  utils.stop_stream3()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.start_stream')
-@require_POST
-def start_ftp(request):
-  utils.start_ftp()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.start_stream')
-@require_POST
-def restart_ftp(request):
-  utils.restart_ftp()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def stop_ftp(request):
-  utils.stop_ftp()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def restart_socks(request):
-  utils.restart_socks()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def restart_shoes(request):
-  utils.restart_shoes()
-  return HttpResponseRedirect(reverse('g2admin'))
-
-
-@permission_required('playlist.stop_stream')
-@require_POST
-def restart_linkbot(request):
-  utils.restart_linkbot()
-  return HttpResponseRedirect(reverse('g2admin'))
-
 
 @permission_required('playlist.view_g2admin')
 def g2admin(request):
@@ -418,16 +333,6 @@ def api(request, resource=""):
 
   if resource == "nop":
     return HttpResponse("1")
-
-  if resource == "restartftp":
-    if not user.has_perm("playlist.start_stream"):
-      return HttpResponseForbidden()
-    Popen(["/srv/pydj/doc/killftp.sh"]).wait()
-    olddir = os.curdir
-    os.chdir('/srv/pydj/')
-    Popen(["python", "manage.py", "ftp"])
-    os.chdir(olddir)
-    return HttpResponse("ftp_restarted")
 
   if resource == "nowplaying":
     try:

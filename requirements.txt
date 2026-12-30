@@ -3,7 +3,6 @@ backports.zoneinfo==0.2.1; python_version < '3.9'
 django==5.2.20
 mutagen==1.45.1
 mysqlclient==2.1.1
-pyftpdlib==1.5.6
 pymysql==1.2.4
 schedule==1.2.2
 sqlparse==0.6.1; python_version >= '3.5'
