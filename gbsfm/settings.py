@@ -74,6 +74,9 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 # One day for now; raise it once the site has run with HSTS for a while.
 SECURE_HSTS_SECONDS = 0 if DEBUG else 86400
+# Pages may be framed by gbs.fm itself (the preview on /effects), not by
+# other sites.
+X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 TIME_ZONE = 'Europe/London'
 
@@ -116,6 +119,7 @@ TEMPLATES = [
                 "playlist.context.nowPlayingContextProcessor",
                 "playlist.context.newEditsContextProcessor",
                 "playlist.context.newReportsContextProcessor",
+                "playlist.context.siteEffectContextProcessor",
                 "django.contrib.messages.context_processors.messages"
             ],
         },

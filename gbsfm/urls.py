@@ -84,6 +84,7 @@ re_path(r'^favourite/(?P<songid>\d+)$', playlist.views.favourite, name='favourit
 re_path(r'^unfavourite/(?P<songid>\d+)$', playlist.views.unfavourite, name='unfavourite'),
 re_path(r'^settings/?$', playlist.views.user_settings, {}, name="user_settings"),
 re_path(r'^keygen/?$', playlist.views.keygen, {}, name="keygen"),
+re_path(r'^effects?/?$', playlist.views.effects, {}, name="effects"),
 re_path(r'^g2admin$', playlist.views.g2admin, {}, name="g2admin"),
 re_path(r'^g2streampw$', playlist.views.g2streampw, {}, name="g2streampw"),
 re_path(r'^start_metadataupdater$', playlist.views.start_metadataupdater, {}, name="start_metadataupdater"),

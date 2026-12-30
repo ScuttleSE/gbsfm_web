@@ -7,6 +7,22 @@ from playlist.models import PlaylistEntry, Rating, SongReport, SongEdit
 from django.db import connection
 from django.conf import settings
 
+def siteEffectContextProcessor(request):
+  """The site effects (snow, ...) that master.html loads, see /effects."""
+  from playlist.effects import EFFECTS, effects_for
+  # Not on /effects itself: there the preview frame shows them.
+  if request.resolver_match and request.resolver_match.url_name == 'effects':
+    return {}
+  names, preview = effects_for(request)
+  if not names:
+    return {}
+  return {
+    'site_effects': names,
+    'site_effects_csv': ','.join(names),
+    'site_effects_preview': preview,
+    'site_effects_label': EFFECTS[names[0]] if len(names) == 1 else 'effects',
+  }
+
 def listenersContextProcessor(request):
   if not request.user.is_authenticated: return {}
   return {

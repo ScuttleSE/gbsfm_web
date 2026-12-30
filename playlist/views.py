@@ -138,6 +138,27 @@ def g2admin(request):
   })
 
 
+@permission_required('playlist.view_g2admin')
+def effects(request):
+  # Not linked from anywhere on purpose; admins open /effects directly.
+  # The page previews the front page in a frame with the ticked effects;
+  # only Apply saves them for everyone.
+  from playlist import effects as site_effects
+  if request.method == "POST":
+    names = site_effects.parse(','.join(request.POST.getlist('effects')))
+    site_effects.set_effects(names)
+    labels = ', '.join(site_effects.EFFECTS[name] for name in names)
+    messages.add_message(request, messages.SUCCESS,
+                         f"Live for everyone now: {labels}." if names else "All effects are off for everyone now.")
+    return HttpResponseRedirect(reverse('effects'))
+  current = site_effects.current_effects()
+  return render(request, 'effects.html', {
+    'effects': [(name, label, name in current) for name, label in site_effects.EFFECTS.items()],
+    'live_labels': ', '.join(site_effects.EFFECTS[name] for name in current),
+    'preview_parameter': site_effects.PREVIEW_PARAMETER,
+  })
+
+
 # Livestream PW
 @permission_required('playlist.view_g2admin')
 # def g2admin(request):
