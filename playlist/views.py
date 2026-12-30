@@ -1186,7 +1186,10 @@ def upload(request):
   else:
     form = UploadFileForm()
 
-  return render(request, 'upload.html', {'form': form})
+  return render(request, 'upload.html', {
+    'form': form,
+    'formats': UploadedFile.supported_types,
+  })
 
 
 # newsomnuke: added for global stats page
