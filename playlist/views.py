@@ -1456,7 +1456,9 @@ def search(request):
       query = form.cleaned_data['query']
 
       artists = Artist.objects.select_related().filter(name__icontains=query).order_by('name')
-      songs = Search(query).getResults().check_playable(request.user).order_by('title')
+      # Playability is worked out per page below: on a broad search, annotating
+      # every match made each results page take several seconds.
+      songs = Search(query).getResults().order_by('title')
       albums = Album.objects.select_related().filter(name__icontains=query).order_by('name')
 
       paginator = Paginator(songs, 100)
@@ -1469,6 +1471,7 @@ def search(request):
         songs = paginator.page(page)
       except (EmptyPage, InvalidPage):
         songs = paginator.page(paginator.num_pages)
+      songs.object_list = mark_playable(songs.object_list)
 
       return render(request, 'search.html',
                     {'form': form, 'artists': list(artists), 'albums': list(albums), 'songs': songs,
