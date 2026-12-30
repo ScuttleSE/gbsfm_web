@@ -24,6 +24,10 @@ EFFECTS = {
   'blur': 'blurry',
   'mirror': 'mirrored',
   'letters': 'falling letters',
+  'gremlins': 'gremlins',
+  'zalgo': 'zalgo',
+  'fonts': 'font roulette',
+  'emoji': 'emoji creep',
 }
 
 

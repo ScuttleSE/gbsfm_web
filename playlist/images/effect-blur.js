@@ -29,7 +29,7 @@ GBSFM.effects.blur = (function () {
       document.head.appendChild(style);
       layer = document.createElement('div');
       layer.id = 'gbsfm-blur';
-      layer.setAttribute('aria-hidden', 'true');
+      GBSFM.fx(layer);
       document.body.appendChild(layer);
       moveTo(window.innerWidth / 2, window.innerHeight / 2);
       document.addEventListener('mousemove', onMouse, {passive: true});
